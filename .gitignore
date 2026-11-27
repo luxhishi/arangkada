@@ -1,0 +1,17 @@
+node_modules/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+google-services.json
+*.keystore
+*.jks
+
+# Local binaries (e.g. livekit-server.exe)
+tools/bin/
+
+# M0 raw logs contain precise GPS positions: keep them off git
+docs/m0-data/
+
+.DS_Store
