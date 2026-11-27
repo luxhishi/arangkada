@@ -1,5 +1,11 @@
 node_modules/
 
+# Gradle / Android Studio caches (e.g. inside local native modules)
+.gradle/
+.idea/
+build/
+local.properties
+
 # Secrets: never commit
 .env
 .env.*
