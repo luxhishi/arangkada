@@ -1,0 +1,69 @@
+{
+  // Run with Ctrl+Shift+P -> "Tasks: Run Task". "M0: Start all" opens the three terminals side by side.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "M0: LiveKit server",
+      "type": "shell",
+      "command": "npm run livekit",
+      "options": { "cwd": "${workspaceFolder}/tools" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "m0", "panel": "dedicated" }
+    },
+    {
+      "label": "M0: Token server",
+      "type": "shell",
+      "command": "npm run token-server",
+      "options": { "cwd": "${workspaceFolder}/tools" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "m0", "panel": "dedicated" }
+    },
+    {
+      "label": "M0: Build & install app (Android)",
+      "type": "shell",
+      "command": "npx expo run:android",
+      "options": { "cwd": "${workspaceFolder}/apps/mobile" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "m0", "panel": "dedicated" }
+    },
+    {
+      "label": "M0: Start app (no rebuild)",
+      "type": "shell",
+      "command": "npx expo start",
+      "options": { "cwd": "${workspaceFolder}/apps/mobile" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "m0", "panel": "dedicated" }
+    },
+    {
+      "label": "M0: Start all",
+      "dependsOn": ["M0: LiveKit server", "M0: Token server", "M0: Build & install app (Android)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "M0: Pull log from phone",
+      "type": "shell",
+      "command": "npm run pull -- ${input:runName}",
+      "options": { "cwd": "${workspaceFolder}/tools" },
+      "problemMatcher": []
+    },
+    {
+      "label": "M0: Analyze log",
+      "type": "shell",
+      "command": "npm run analyze -- ../docs/m0-data/${input:runName}.jsonl",
+      "options": { "cwd": "${workspaceFolder}/tools" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "runName",
+      "type": "promptString",
+      "description": "Run name (e.g. samsung-stress-exempt)"
+    }
+  ]
+}
