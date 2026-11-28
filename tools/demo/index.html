@@ -25,13 +25,32 @@
         white-space: nowrap; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; display: inline-block; }
 
   /* ---------- Ambient ---------- */
-  #glow { background: radial-gradient(900px 640px at var(--gx, 30%) var(--gy, 40%), rgba(255,106,19,0.15), transparent 70%),
-                      radial-gradient(800px 600px at 88% 92%, rgba(77,163,255,0.05), transparent 70%); }
-  #road { left: -500px; right: -500px; top: 520px; height: 300px; transform: rotate(-26deg); opacity: 0.55;
-          background: #12151A; border-top: 1px solid #1a1e25; border-bottom: 1px solid #1a1e25; }
-  #road::after { content: ''; position: absolute; left: 0; right: 0; top: 148px; height: 5px;
-          background: repeating-linear-gradient(90deg, rgba(255,106,19,0.5) 0 70px, transparent 70px 140px);
-          background-position-x: var(--dash, 0px); }
+  #glow { background: radial-gradient(760px 620px at 50% var(--gy, 62%), rgba(255,106,19,0.13), transparent 72%),
+                      radial-gradient(1400px 700px at 50% 120%, rgba(77,163,255,0.05), transparent 70%); }
+  #bgmap { opacity: 0.55; }
+  #vignette { background: radial-gradient(1300px 820px at 50% 55%, transparent 55%, rgba(0,0,0,0.65) 100%); }
+
+  /* Intro route that ends in the pin */
+  #introRoute { position: absolute; inset: 0; }
+
+  /* Captions (top, centred) */
+  #capfade { left: 0; right: 0; top: 0; height: 250px; bottom: auto;
+             background: linear-gradient(#0B0D10 55%, rgba(11,13,16,0.85) 75%, rgba(11,13,16,0)); }
+  #caption { left: 0; right: 0; top: 58px; bottom: auto; text-align: center; }
+  .cap-eyebrow { font-family: 'BC'; font-size: 24px; letter-spacing: 5px; color: var(--orange); text-transform: uppercase; }
+  .cap-eyebrow b { color: var(--text-muted); font-weight: normal; }
+  .cap-head { font-family: 'B6'; font-size: 66px; line-height: 1.1; letter-spacing: -0.5px; margin-top: 12px; }
+  .cap-head em { font-style: normal; color: var(--orange); }
+
+  /* Callouts */
+  #leaders { position: absolute; inset: 0; pointer-events: none; }
+  .callout { position: absolute; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 14px;
+             background: rgba(21,24,29,0.92); border: 1px solid var(--outline); font-family: 'B6'; font-size: 27px; color: var(--text);
+             white-space: nowrap; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .callout i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex: none; }
+
+  /* Camera rig */
+  #phoneWrap { width: 430px; height: 932px; inset: auto; }
 
   /* ---------- Brand (intro/outro) ---------- */
   .brand { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -48,19 +67,7 @@
   .foot { font-family: 'BC'; font-size: 29px; letter-spacing: 2px; color: var(--text-muted); margin-top: 48px; text-transform: uppercase; }
   .foot b { color: var(--orange); font-weight: normal; }
 
-  /* ---------- Chapter copy ---------- */
-  #copy { left: 160px; top: 0; bottom: 0; width: 880px; display: flex; flex-direction: column; justify-content: center; }
-  .kicker { font-family: 'BC'; font-size: 30px; letter-spacing: 6px; text-transform: uppercase; display: flex; align-items: center; }
-  .kicker i { width: 14px; height: 14px; border-radius: 50%; background: var(--orange); margin-right: 18px; }
-  .eyebrow { font-family: 'BC'; font-size: 30px; letter-spacing: 4px; color: var(--orange); text-transform: uppercase; margin-top: 64px; }
-  .headline { font-family: 'BC'; font-size: 132px; line-height: 0.94; text-transform: uppercase; margin-top: 18px; }
-  .headline em { font-style: normal; color: var(--orange); }
-  .bar { width: 110px; height: 8px; background: var(--orange); margin-top: 46px; border-radius: 2px; transform-origin: left; }
-  .sub { font-family: 'B5'; font-size: 40px; line-height: 1.4; color: var(--text-muted); margin-top: 36px; max-width: 800px; }
-  .counter { position: absolute; right: 130px; top: 92px; font-family: 'BC'; font-size: 46px; letter-spacing: 3px; color: var(--text-muted); }
-
   /* ---------- Phone ---------- */
-  #phoneWrap { left: 1150px; top: 72px; width: 430px; height: 932px; }
   .phone { position: absolute; inset: 0; border-radius: 60px; background: #050608; padding: 13px;
            box-shadow: 0 0 0 2px #2a2f39, 0 40px 120px rgba(0,0,0,0.75), 0 0 140px rgba(255,106,19,0.10); }
   .screen { position: absolute; left: 13px; top: 13px; width: 390px; height: 845px; border-radius: 47px; overflow: hidden; background: #0C0E12;
@@ -184,8 +191,13 @@
 </head>
 <body>
 <div id="stage">
+  <svg class="layer" id="bgmap" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
   <div class="layer" id="glow"></div>
-  <div class="layer" id="road"></div>
+  <svg id="introRoute" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <path id="iroute" d="M -40 900 C 300 880, 420 700, 640 690 C 840 684, 955 560, 960 318"
+          stroke="#FF6A13" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="layer" id="vignette"></div>
 
   <!-- Intro / outro -->
   <div class="layer brand" id="brand">
@@ -206,17 +218,7 @@
     <div class="foot" id="foot">Android-first <b>·</b> React Native + Expo <b>·</b> github.com/luxhishi/ridealong</div>
   </div>
 
-  <!-- Chapter copy -->
-  <div class="layer" id="copy">
-    <div class="kicker"><i></i>RIDEALONG</div>
-    <div class="eyebrow" id="eyebrow"></div>
-    <div class="headline" id="headline"></div>
-    <div class="bar" id="bar"></div>
-    <div class="sub" id="sub"></div>
-  </div>
-  <div class="counter" id="counter"></div>
-
-  <!-- Phone -->
+  <!-- Phone (positioned by the camera rig) -->
   <div class="layer" id="phoneWrap"><div class="phone"></div>
     <div class="screen" id="screen">
       <div class="sb"><span>9:41</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_full</span></span></div>
@@ -280,6 +282,12 @@
       <div class="touch" id="touch"></div>
     </div>
   </div>
+
+  <!-- Callouts and captions sit above the phone -->
+  <svg id="leaders" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div class="layer" id="callouts"></div>
+  <div class="layer" id="capfade"></div>
+  <div class="layer" id="caption"><div class="cap-eyebrow" id="capEyebrow"></div><div class="cap-head" id="capHead"></div></div>
 </div>
 
 <script>
@@ -299,12 +307,71 @@ const PROGRESS = { IS: [0.30, 0.86], RI: [0.22, 0.74], CE: [0.15, 0.66], MA: [0.
 
 // ===== Timeline =============================================================
 const CH = [
-  { id: 'map',    start: 3.6,  end: 11.0, eyebrow: '01 — Live map',       head: 'See your crew.<br><em>Live.</em>',           sub: 'Your circle on one dark map. Each row says where they are, in plain words.' },
-  { id: 'ghost',  start: 11.0, end: 15.6, eyebrow: '02 — Ghost Mode',     head: 'Go dark<br><em>in one tap.</em>',             sub: 'Stop sharing instantly. Your crew sees “Ghost Mode”, never a stale pin.' },
-  { id: 'new',    start: 15.6, end: 21.6, eyebrow: '03 — Start a cruise', head: 'Drop a pin.<br><em>Roll out.</em>',          sub: 'Pick the meet spot, pick the grid, and everyone gets the call.' },
-  { id: 'cruise', start: 21.6, end: 29.4, eyebrow: '04 — Timing Tower',   head: 'One pin.<br><em>Everyone rolls.</em>',       sub: 'Live ETAs for every car, ranked P1 to P5, timing-tower style.' },
-  { id: 'radio',  start: 29.4, end: 35.4, eyebrow: '05 — Team radio',     head: 'Hands on<br><em>the wheel.</em>',             sub: 'Push-to-talk, plus one-tap pings for gas stops, regroups and hazards.' },
-  { id: 'done',   start: 35.4, end: 40.2, eyebrow: '06 — Run complete',   head: 'All cars in.<br><em>Auto.</em>',              sub: 'The cruise ends itself when the last car arrives. Sharing drops back to normal.' },
+  { id: 'map',    start: 3.6,  end: 11.0, eyebrow: 'Live map',       head: 'Your whole crew, <em>live on one map.</em>' },
+  { id: 'ghost',  start: 11.0, end: 15.6, eyebrow: 'Ghost Mode',     head: 'Need a break? <em>Go dark in one tap.</em>' },
+  { id: 'new',    start: 15.6, end: 21.6, eyebrow: 'Start a cruise', head: 'Drop a pin. <em>Everyone gets the call.</em>' },
+  { id: 'cruise', start: 21.6, end: 29.4, eyebrow: 'Timing Tower',   head: 'Every car, every ETA, <em>live.</em>' },
+  { id: 'radio',  start: 29.4, end: 35.4, eyebrow: 'Team radio',     head: 'Talk to the crew, <em>hands on the wheel.</em>' },
+  { id: 'done',   start: 35.4, end: 40.2, eyebrow: 'Run complete',   head: 'Last car in? <em>The cruise ends itself.</em>' },
+];
+
+// Camera keyframes: focus point (phone-local px), scale, 3D tilt. The focus lands at FOCUS on stage.
+const FOCUS = [960, 640];
+const CAM = [
+  [3.6,  { fx: 215, fy: 470, s: 0.78, ry: -16, rx: 6 }],
+  [4.6,  { fx: 215, fy: 470, s: 0.92, ry: -6,  rx: 2 }],
+  [5.6,  { fx: 215, fy: 470, s: 0.92, ry: -4,  rx: 0 }],
+  [6.5,  { fx: 215, fy: 700, s: 1.45, ry: 0,   rx: 0 }],   // into The Grid
+  [7.4,  { fx: 215, fy: 700, s: 1.45, ry: 0,   rx: 0 }],
+  [8.4,  { fx: 215, fy: 340, s: 1.15, ry: 3,   rx: 0 }],   // map flies to Ceus
+  [10.2, { fx: 215, fy: 420, s: 1.05, ry: 4,   rx: 0 }],
+  [11.4, { fx: 330, fy: 120, s: 1.9,  ry: 0,   rx: 0 }],   // Sharing pill
+  [12.5, { fx: 330, fy: 120, s: 1.9,  ry: 0,   rx: 0 }],
+  [13.3, { fx: 240, fy: 380, s: 1.2,  ry: -4,  rx: 0 }],   // see the ghost marker
+  [14.8, { fx: 240, fy: 420, s: 1.1,  ry: -5,  rx: 0 }],
+  [15.6, { fx: 215, fy: 470, s: 0.95, ry: 6,   rx: 0 }],
+  [16.6, { fx: 215, fy: 700, s: 1.4,  ry: 0,   rx: 0 }],   // New cruise sheet
+  [19.2, { fx: 215, fy: 720, s: 1.4,  ry: 0,   rx: 0 }],
+  [20.4, { fx: 215, fy: 470, s: 0.92, ry: 10,  rx: 2 }],   // roll out, pull back
+  [22.4, { fx: 215, fy: 470, s: 0.92, ry: 8,   rx: 2 }],
+  [23.6, { fx: 215, fy: 690, s: 1.45, ry: 0,   rx: 0 }],   // Timing Tower
+  [28.4, { fx: 215, fy: 690, s: 1.45, ry: 0,   rx: 0 }],
+  [29.4, { fx: 215, fy: 470, s: 0.95, ry: -8,  rx: 0 }],
+  [30.2, { fx: 215, fy: 200, s: 1.45, ry: 0,   rx: 0 }],   // now talking
+  [31.0, { fx: 215, fy: 470, s: 1.3,  ry: 0,   rx: 0 }],   // pings
+  [32.8, { fx: 215, fy: 640, s: 1.25, ry: 0,   rx: 0 }],   // hold to talk
+  [35.0, { fx: 215, fy: 640, s: 1.2,  ry: 0,   rx: 0 }],
+  [36.0, { fx: 215, fy: 470, s: 0.92, ry: 6,   rx: 0 }],
+  [37.6, { fx: 215, fy: 470, s: 0.92, ry: 2,   rx: 0 }],
+  [40.2, { fx: 215, fy: 470, s: 0.84, ry: -10, rx: 4 }],
+];
+function camAt(t) {
+  if (t <= CAM[0][0]) return CAM[0][1];
+  for (let i = 1; i < CAM.length; i++) {
+    if (t <= CAM[i][0]) {
+      const [t0, a] = CAM[i - 1], [t1, b] = CAM[i]; const x = inout(prog(t, t0, t1));
+      const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], x); return o;
+    }
+  }
+  return CAM[CAM.length - 1][1];
+}
+
+// Callouts: [start, end, text, anchor element id or selector, side]
+const CALLOUTS = [
+  [5.9, 7.2,  'Where they are, in plain words', () => document.querySelector('#row-RI .p'), 'left'],
+  [6.9, 9.6,  'Tap anyone: the map flies to them', () => $('row-CE'), 'right'],
+  [11.9, 13.2, 'One tap: sharing off', () => $('sharePill'), 'right'],
+  [13.3, 15.2, 'Your crew sees “Ghost Mode”, not a stale pin', () => document.querySelector('#mk-IS .mtag'), 'right'],
+  [16.7, 18.0, 'Search, quick pick or drop a pin', () => document.querySelector('#sheetNew .field'), 'left'],
+  [18.0, 19.6, 'Pick who’s rolling', () => $('inv-MA'), 'right'],
+  [23.8, 26.0, 'Ranked P1 to P5 by ETA', () => $('tr-IS'), 'left'],
+  [25.3, 28.3, 'Status straight from quick pings', () => document.querySelector('#tr-RY .status'), 'right'],
+  [26.6, 28.3, 'Overtakes update live', () => $('tr-CE'), 'left'],
+  [30.1, 31.0, 'Who’s talking, and in which car', () => $('talk'), 'right'],
+  [31.2, 32.8, 'One-tap pings carry your location', () => $('pg-3'), 'left'],
+  [33.2, 35.0, 'Hold to talk, even with the screen locked', () => $('ptt'), 'right'],
+  [36.8, 39.6, 'Ends on its own when every car arrives', () => $('banner'), 'left'],
+  [37.3, 39.6, 'Then sharing drops back to normal', () => document.querySelector('#done .note'), 'right'],
 ];
 const OUTRO = 40.2;
 window.DURATION = 46;
@@ -584,51 +651,99 @@ function renderPhone(t) {
   touch(t, 31.25, 195, 0 + pingY(3)) ||
   touch(t, 33.4, 195, 760, 1.4);
 }
-function rowY(id) { const r = $('row-' + id); const s = $('screen').getBoundingClientRect(); const b = r.getBoundingClientRect(); return (b.top - s.top) / 1.035 + 27; }
-function pingY(i) { const r = $('pg-' + i); const s = $('screen').getBoundingClientRect(); const b = r.getBoundingClientRect(); return (b.top - s.top) / 1.035 + 32; }
+// Position of an element inside the phone screen, in screen (390-wide) px, ignoring camera transforms.
+function localTop(el) { let y = 0; while (el && el.id !== 'screen') { y += el.offsetTop; el = el.offsetParent; } return y; }
+function rowY(id) { return localTop($('row-' + id)) + 27; }
+function pingY(i) { return localTop($('pg-' + i)) + 32; }
+
+// ===== Background map (static, drawn once) ==================================
+function buildBgMap() {
+  let s = '';
+  const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < 26; i++) { const y = -100 + i * 52 + rnd(i) * 20; s += `<path d="M-50 ${y} L1970 ${y - 260}" stroke="#151820" stroke-width="2"/>`; }
+  for (let i = 0; i < 34; i++) { const x = -200 + i * 70 + rnd(i + 40) * 30; s += `<path d="M${x} -50 L${x + 220} 1130" stroke="#151820" stroke-width="2"/>`; }
+  const roads = ['M-50 760 C 400 700, 800 820, 1200 620 S 1700 380, 1970 300', 'M300 -50 C 380 300, 420 600, 380 1130', 'M1500 -50 C 1450 400, 1560 700, 1640 1130', 'M-50 300 C 600 360, 1200 240, 1970 520'];
+  for (const d of roads) s += `<path d="${d}" stroke="#1B1F27" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  $('bgmap').innerHTML = s;
+}
+
+// ===== Callouts ==============================================================
+function renderCallouts(t, phoneOn) {
+  const box = $('callouts'); let html = ''; let lines = '';
+  for (const [a, b, text, anchor, side] of CALLOUTS) {
+    const show = between(t, a, b, 0.3) * phoneOn;
+    if (show <= 0.001) continue;
+    const el = anchor(); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    const ax = side === 'left' ? r.left : r.right, ay = r.top + r.height / 2;
+    const cy = clamp(ay, 300, 980);
+    const cx = side === 'left' ? 520 : 1400;
+    const slide = (1 - ease(prog(t, a, a + 0.35))) * (side === 'left' ? -30 : 30);
+    html += `<div class="callout" style="opacity:${show};top:${cy - 30}px;${side === 'left' ? `right:${1920 - cx + slide}px` : `left:${cx + slide}px`}"><i></i>${text}</div>`;
+    const lx = cx + (side === 'left' ? 12 : -12) + slide;
+    const draw = ease(prog(t, a + 0.1, a + 0.5));
+    const ex = lerp(lx, ax, draw), ey = lerp(cy, ay, draw);
+    lines += `<path d="M${lx} ${cy} L${ex} ${ey}" stroke="#FF6A13" stroke-width="2.5" opacity="${show}" fill="none"/>`;
+    lines += `<circle cx="${ex}" cy="${ey}" r="6" fill="#FF6A13" opacity="${show * draw}"/>`;
+    lines += `<circle cx="${ex}" cy="${ey}" r="${12 + 6 * Math.sin(t * 6)}" fill="none" stroke="#FF6A13" stroke-width="2" opacity="${0.4 * show * draw}"/>`;
+  }
+  box.innerHTML = html; $('leaders').innerHTML = lines;
+}
 
 // ===== Whole frame ==========================================================
 window.renderAt = async function (t) {
-  $('glow').style.setProperty('--gx', (28 + 6 * Math.sin(t / 6)) + '%');
-  $('glow').style.setProperty('--gy', (42 + 5 * Math.cos(t / 7)) + '%');
-  $('road').style.setProperty('--dash', (-t * 170) + 'px');
+  $('glow').style.setProperty('--gy', (60 + 3 * Math.sin(t / 5)) + '%');
+  $('bgmap').style.transform = `translate(${-t * 6}px, ${t * 2}px) scale(1.08)`;
 
-  // Brand: intro (0–3.6) and outro
+  // Intro: an orange route draws across the map and ends where the pin appears.
+  const ir = $('iroute'); const L = window.IROUTE_LEN;
+  const draw = inout(prog(t, 0.0, 1.3));
+  ir.style.strokeDasharray = L; ir.style.strokeDashoffset = L * (1 - draw);
+  ir.style.opacity = 1 - ease(prog(t, 1.4, 2.0));
+
+  // Brand: intro and outro
   const inOutro = t >= OUTRO;
-  const bt = inOutro ? t - OUTRO : t;
-  const brandOn = inOutro ? ease(prog(t, OUTRO, OUTRO + 0.6)) : 1 - ease(prog(t, 3.0, 3.6));
+  const bt = inOutro ? t - OUTRO : t - 1.1;
+  const brandOn = inOutro ? ease(prog(t, OUTRO, OUTRO + 0.6)) : Math.min(ease(prog(t, 1.1, 1.5)), 1 - ease(prog(t, 3.1, 3.6)));
   $('brand').style.opacity = brandOn; $('brand').style.display = brandOn <= 0.001 ? 'none' : 'flex';
-  $('mark').style.transform = `scale(${0.85 + 0.15 * ease(prog(bt, 0, 0.8))})`;
-  ['c1', 'c2', 'c3'].forEach((id, i) => { const p = ease(prog(bt, 0.3 + i * 0.15, 0.6 + i * 0.15)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 8}px)`; });
-  const wp = ease(prog(bt, 0.5, 1.2));
+  $('mark').style.transform = `translateY(${inOutro ? 0 : 0}px) scale(${0.7 + 0.3 * ease(prog(bt, 0, 0.6))})`;
+  ['c1', 'c2', 'c3'].forEach((id, i) => { const p = ease(prog(bt, 0.2 + i * 0.12, 0.5 + i * 0.12)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 8}px)`; });
+  const wp = ease(prog(bt, 0.45, 1.1));
   $('word').style.opacity = wp; $('word').style.transform = `translateY(${(1 - wp) * 30}px)`;
-  $('cut').style.transform = `scaleX(${ease(prog(bt, 1.0, 1.7))})`;
-  $('tag').style.opacity = ease(prog(bt, 1.4, 2.0));
+  $('cut').style.transform = `scaleX(${ease(prog(bt, 0.9, 1.5))})`;
+  $('tag').style.opacity = ease(prog(bt, 1.2, 1.8));
   $('chips').style.opacity = inOutro ? ease(prog(bt, 1.7, 2.4)) : 0;
   $('chips').style.transform = `translateY(${inOutro ? (1 - ease(prog(bt, 1.7, 2.4))) * 20 : 0}px)`;
   $('foot').style.opacity = inOutro ? ease(prog(bt, 2.4, 3.1)) : 0;
 
-  // Phone in/out
-  const phoneOn = Math.min(ease(prog(t, 3.6, 4.3)), 1 - ease(prog(t, OUTRO - 0.5, OUTRO)));
-  $('phoneWrap').style.opacity = phoneOn; $('phoneWrap').style.display = phoneOn <= 0.001 ? 'none' : '';
-  $('phoneWrap').style.transform = `translateY(${(1 - phoneOn) * 70}px)`;
+  // Phone on the camera rig
+  const phoneOn = Math.min(ease(prog(t, 3.5, 4.3)), 1 - ease(prog(t, OUTRO - 0.5, OUTRO)));
+  const pw = $('phoneWrap');
+  pw.style.opacity = phoneOn; pw.style.display = phoneOn <= 0.001 ? 'none' : '';
+  const c = camAt(t);
+  pw.style.left = (FOCUS[0] - c.fx) + 'px'; pw.style.top = (FOCUS[1] - c.fy) + 'px';
+  pw.style.transformOrigin = `${c.fx}px ${c.fy}px`;
+  pw.style.transform = `perspective(2400px) rotateX(${c.rx}deg) rotateY(${c.ry}deg) scale(${c.s})`;
   if (phoneOn > 0.001) renderPhone(t);
 
-  // Chapter copy
-  const ch = CH.find((c) => t >= c.start && t < c.end);
+  // Caption
+  const ch = CH.find((x) => t >= x.start && t < x.end);
+  const cap = $('caption');
   if (ch) {
-    const show = between(t, ch.start, ch.end, 0.4);
-    if ($('copy').dataset.id !== ch.id) {
-      $('eyebrow').textContent = ch.eyebrow; $('headline').innerHTML = ch.head; $('sub').textContent = ch.sub;
-      $('counter').textContent = ch.eyebrow.slice(0, 2) + ' / 06'; $('copy').dataset.id = ch.id;
+    const show = between(t, ch.start, ch.end, 0.35);
+    if (cap.dataset.id !== ch.id) {
+      const n = String(CH.indexOf(ch) + 1).padStart(2, '0');
+      $('capEyebrow').innerHTML = `${n} <b>·</b> ${ch.eyebrow}`; $('capHead').innerHTML = ch.head; cap.dataset.id = ch.id;
     }
-    $('copy').style.opacity = show; $('copy').style.transform = `translateX(${(1 - show) * -40}px)`;
-    $('counter').style.opacity = show;
-    $('bar').style.transform = `scaleX(${ease(prog(t, ch.start + 0.2, ch.start + 0.8))})`;
-  } else { $('copy').style.opacity = 0; $('counter').style.opacity = 0; }
+    cap.style.opacity = show; cap.style.transform = `translateY(${(1 - show) * 16}px)`;
+  } else { cap.style.opacity = 0; }
+  $('capfade').style.opacity = phoneOn;
+
+  renderCallouts(t, phoneOn);
 };
 
-buildMap(); buildMarkers(); buildRows();
+buildMap(); buildMarkers(); buildRows(); buildBgMap(); window.IROUTE_LEN = $('iroute').getTotalLength();
 window.ready = (async () => {
   await document.fonts.load("20px MS", "visibility"); await document.fonts.ready;
   // Prime the smooth tower reorder so rows start in place.

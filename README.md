@@ -11,7 +11,7 @@ RideAlong is for friends who drive somewhere together, each in their own car. Yo
 Think Life360 for people who care about their cars, with a motorsport pit-wall feel.
 
 <p align="center">
-  <img src="design/demo/ridealong-demo.gif" alt="RideAlong demo: live crew map, Ghost Mode, starting a cruise, the Timing Tower, team radio and run complete" width="720">
+  <img src="design/demo/ridealong-demo.gif" alt="RideAlong demo: live crew map, Ghost Mode, starting a cruise, the Timing Tower, team radio and run complete" width="640">
 </p>
 
 <p align="center"><sub>Animated mockup of the planned app. Full-quality video: <a href="design/demo/ridealong-demo.mp4">ridealong-demo.mp4</a></sub></p>
@@ -24,7 +24,7 @@ Think Life360 for people who care about their cars, with a motorsport pit-wall f
 
 Everyone appears as **person + car**. You add a photo (or two-letter initials), then set up your car: model, year, body style (hatchback, coupe, sedan, wagon, SUV, pickup) and paint color (blue, purple, green, yellow or white).
 
-Your paint color follows you everywhere. It's the ring around your avatar on the map, the color of your name in lists and the color of your heading arrow during a cruise. Your car tag, for example `IS · RX-8`, is how your crew knows which car is yours in a convoy.
+Your paint color follows you everywhere. It's the ring around your avatar on the map, the color of your name in lists and the color of your heading arrow during a cruise. Your car tag, for example `IS Â· RX-8`, is how your crew knows which car is yours in a convoy.
 
 ### 2. Circles: your crew on one map
 
@@ -94,7 +94,7 @@ When it ends you get a **Run complete** screen: all cars in, distance, time, sto
 | | Circle mode (normal) | Cruise mode |
 |---|---|---|
 | **When** | Any time sharing is on | Only during an active cruise |
-| **How often** | About every 2–5 minutes, or after ~250 m | About every 3–5 seconds, or after ~20 m |
+| **How often** | About every 2â€“5 minutes, or after ~250 m | About every 3â€“5 seconds, or after ~20 m |
 | **On Android** | Runs quietly in the background | Shows an ongoing notification: *"Cruise active: sharing your location with Night Crew"*, with a Stop button |
 | **Battery** | Light | Heavier, only while you're driving together |
 
