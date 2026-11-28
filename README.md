@@ -1,6 +1,8 @@
 
 
-https://github.com/user-attachments/assets/24b091db-1308-4be7-b9ea-836e108ca7db
+
+https://github.com/user-attachments/assets/0eb34c54-a5a1-49aa-a6a8-7385d4ac0ca3
+
 
 <p align="center"><sub>Animated mockup of the planned app.</sub></p>
 
