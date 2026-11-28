@@ -8,11 +8,11 @@ https://github.com/user-attachments/assets/0eb34c54-a5a1-49aa-a6a8-7385d4ac0ca3
 
 
 
-# RideAlong
+# Arangkada
 
 **Every run, together.**
 
-RideAlong is for friends who drive somewhere together, each in their own car. Your crew shares a live map, and when you head out as a group, everyone follows one destination pin. You see each other's ETAs and talk over push-to-talk radio, so nobody has to text at a red light or wonder who got lost at the last exit.
+Arangkada is for friends who drive somewhere together, each in their own car. Your crew shares a live map, and when you head out as a group, everyone follows one destination pin. You see each other's ETAs and talk over push-to-talk radio, so nobody has to text at a red light or wonder who got lost at the last exit.
 
 Think Life360 for people who care about their cars, with a motorsport pit-wall feel.
 
@@ -20,11 +20,20 @@ Think Life360 for people who care about their cars, with a motorsport pit-wall f
 
 ## How it works
 
+The app has four tabs along the bottom:
+
+| Tab | What it's for |
+|---|---|
+| **Map** | Your crew on a live map, with The Grid listing where everyone is |
+| **Cruise** | Start a cruise, then follow it live on the Timing Tower |
+| **Radio** | Team radio and quick pings while a cruise is running |
+| **Garage** | Your photo, name and car |
+
 ### 1. You and your car
 
-Everyone appears as **person + car**. You add a photo (or two-letter initials), then set up your car: model, year, body style (hatchback, coupe, sedan, wagon, SUV, pickup) and paint color (blue, purple, green, yellow or white).
+Everyone appears as **person + car**. In the **Garage** tab you add a photo (take one or pick from your library, or keep two-letter initials) and your display name, then set up your car: model, year, body style (hatchback, coupe, sedan, wagon, SUV, pickup) and paint color (blue, purple, green, yellow or white). A live preview shows exactly how your crew will see you on the map.
 
-Your paint color follows you everywhere. It's the ring around your avatar on the map, the color of your name in lists and the color of your heading arrow during a cruise. Your car tag, for example `IS Â· RX-8`, is how your crew knows which car is yours in a convoy.
+Your paint color follows you everywhere. It's the ring around your avatar on the map, the color of your car drawing in the Garage, and the color of your heading arrow during a cruise. Your car tag, for example `IP · RX-8`, is how your crew knows which car is yours in a convoy.
 
 ### 2. Circles: your crew on one map
 
@@ -61,7 +70,7 @@ During the cruise, the map switches to cruise mode:
 - An **orange route line** and **destination pin** show where the group is going.
 - Every car shows a **heading arrow** in its paint color.
 - **The Timing Tower** replaces The Grid. It ranks the cars **P1 to P5 by ETA** to the destination, like a race timing screen. Status chips such as `GAS STOP` appear next to anyone who has sent a ping.
-- **Open in Maps** hands the destination to Google Maps or Waze for turn-by-turn directions. RideAlong keeps the group view, and your navigation app handles the driving.
+- **Open in Maps** hands the destination to Google Maps or Waze for turn-by-turn directions. Arangkada keeps the group view, and your navigation app handles the driving.
 
 ### 5. Team radio and quick pings
 
@@ -94,7 +103,7 @@ When it ends you get a **Run complete** screen: all cars in, distance, time, sto
 | | Circle mode (normal) | Cruise mode |
 |---|---|---|
 | **When** | Any time sharing is on | Only during an active cruise |
-| **How often** | About every 2â€“5 minutes, or after ~250 m | About every 3â€“5 seconds, or after ~20 m |
+| **How often** | About every 2–5 minutes, or after ~250 m | About every 3–5 seconds, or after ~20 m |
 | **On Android** | Runs quietly in the background | Shows an ongoing notification: *"Cruise active: sharing your location with Night Crew"*, with a Stop button |
 | **Battery** | Light | Heavier, only while you're driving together |
 
@@ -104,7 +113,7 @@ When it ends you get a **Run complete** screen: all cars in, distance, time, sto
 - Only your **last known position** is stored. The detailed track from a cruise exists only while the cruise is active and is **deleted when it ends**.
 - **Ghost Mode stops sharing at once**, with no stale position left behind.
 - Permissions are asked for **only when needed**, each with a plain explanation first: location when you start, "Allow all the time" only after you join a circle, and microphone only the first time you use the radio.
-- Many Android phones (Xiaomi, Oppo, Vivo, realme, Samsung) aggressively stop background apps. RideAlong detects this and shows a step-by-step guide for your phone brand.
+- Many Android phones (Xiaomi, Oppo, Vivo, realme, Samsung) aggressively stop background apps. Arangkada detects this and shows a step-by-step guide for your phone brand.
 
 ---
 
@@ -137,13 +146,15 @@ A dark, motorsport timing-tower style made for night runs and a phone in a car m
 
 ## Project status
 
-RideAlong is being built **Android first**, one screen at a time. iOS comes later from the same codebase.
+Arangkada is being built **Android first**, one screen at a time. iOS comes later from the same codebase.
 
 | Area | Status |
 |---|---|
 | Background location and locked-screen radio (risk spike) | Built; real-phone testing in progress |
+| Bottom tabs: Map, Cruise, Radio, Garage | **Built** (Cruise and Radio show placeholders for now) |
 | Circle home: live map, The Grid, place names, tap to locate, Ghost Mode toggle | **Built** (single user, no circles yet) |
-| Sign in, profile and car setup | Planned |
+| Garage: photo, name, car, paint, live map preview | **Built** (saved on the phone for now) |
+| Sign in | Planned |
 | Circles and invite links | Planned |
 | Cruises, Timing Tower, auto-end | Planned |
 | Team radio and quick pings | Planned |

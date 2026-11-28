@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "RideAlong",
-    "slug": "ridealong",
+    "name": "Arangkada",
+    "slug": "arangkada",
     "version": "0.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ridealong",
+    "scheme": "arangkada",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0D10",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.ridealong.app"
+      "bundleIdentifier": "com.arangkada.app"
     },
     "android": {
-      "package": "com.ridealong.app",
+      "package": "com.arangkada.app",
       "adaptiveIcon": {
         "backgroundColor": "#0B0D10",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -51,8 +51,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "RideAlong uses the camera so you can take a profile photo.",
-          "photosPermission": "RideAlong uses your photos so you can pick a profile photo.",
+          "cameraPermission": "Arangkada uses the camera so you can take a profile photo.",
+          "photosPermission": "Arangkada uses your photos so you can pick a profile photo.",
           "colors": {
             "cropToolbarColor": "#15181D",
             "cropToolbarIconColor": "#F2F2F0",
@@ -71,7 +71,7 @@
         }
       ],
       "@config-plugins/react-native-webrtc",
-      "./plugins/withRideAlongAndroid",
+      "./plugins/withAppAndroid",
       "@maplibre/maplibre-react-native"
     ],
     "experiments": {

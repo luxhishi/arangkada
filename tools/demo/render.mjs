@@ -57,7 +57,7 @@ for (let i = 0; i < total; i++) {
 }
 await browser.close();
 
-const mp4 = path.join(outDir, 'ridealong-demo.mp4');
+const mp4 = path.join(outDir, 'arangkada-demo.mp4');
 execFileSync(ffmpeg, ['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(framesDir, '%05d.jpg'),
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
 

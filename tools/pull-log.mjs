@@ -15,7 +15,7 @@ if (!name || !/^[\w.-]+$/.test(name)) {
   process.exit(1);
 }
 
-const adbArgs = [...(serial ? ['-s', serial] : []), 'exec-out', 'run-as', 'com.ridealong.app', 'cat', 'files/m0-log.jsonl'];
+const adbArgs = [...(serial ? ['-s', serial] : []), 'exec-out', 'run-as', 'com.arangkada.app', 'cat', 'files/m0-log.jsonl'];
 const data = execFileSync('adb', adbArgs, { maxBuffer: 256 * 1024 * 1024 });
 
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'm0-data');

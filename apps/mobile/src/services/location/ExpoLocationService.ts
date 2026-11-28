@@ -8,7 +8,7 @@ import { deviceLabel } from '@/spike/deviceId';
 
 import { TRACKING_PROFILES, type LocationService, type TrackingMode } from './LocationService';
 
-export const LOCATION_TASK = 'ridealong-location';
+export const LOCATION_TASK = 'app-location';
 
 type LocationTaskData = { locations: Location.LocationObject[] };
 

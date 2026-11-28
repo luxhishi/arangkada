@@ -163,7 +163,7 @@ export default function SpikeScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>
-          RIDE<Text style={{ color: colors.primary }}>ALONG</Text> · M0 SPIKE
+          ARANG<Text style={{ color: colors.primary }}>KADA</Text> · M0 SPIKE
         </Text>
         <Text style={styles.muted}>{deviceLabel}</Text>
 

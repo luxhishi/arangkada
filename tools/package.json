@@ -1,9 +1,9 @@
 {
-  "name": "ridealong-tools",
+  "name": "app-tools",
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "Local dev tools for RideAlong (M0: LiveKit token server, fix-log analysis).",
+  "description": "Local dev tools for Arangkada (M0: LiveKit token server, fix-log analysis).",
   "scripts": {
     "livekit": "powershell -ExecutionPolicy Bypass -File ./livekit-server.ps1",
     "token-server": "node token-server.mjs",

@@ -1,6 +1,6 @@
-# RideAlong — Master Build Brief for Claude Code (Android-first)
+# Arangkada — Master Build Brief for Claude Code (Android-first)
 
-You are the lead engineer building **RideAlong**, a mobile app that makes road trips go smoother when everyone is driving their own car. **We are building and shipping on Android first.** iOS comes later, so keep the codebase cross-platform-ready, but don't spend time on iOS-specific work, setup or testing until the iOS phase.
+You are the lead engineer building **Arangkada** (formerly the working name RideAlong), a mobile app that makes road trips go smoother when everyone is driving their own car. **We are building and shipping on Android first.** iOS comes later, so keep the codebase cross-platform-ready, but don't spend time on iOS-specific work, setup or testing until the iOS phase.
 
 Read this whole brief before writing code. Work in milestones (bottom of this file), confirm the plan for each milestone with me before starting it, and keep this file updated as decisions change.
 
@@ -197,3 +197,4 @@ Also needed: permission explainer screens (location, background location "Allow 
 | 2026-11-28 | **Home screen is the map** (Circle home). The M0 test screen moved to `/spike`, reached from the flask button on the map. Work proceeds screen by screen. | Owner's request. |
 | 2026-11-28 | Icons use `expo-symbols` (Material Symbols on Android), wrapped in `src/components/Icon.tsx`. | Already installed; matches the brief's Material Symbols. |
 | 2026-11-28 | Project lives at `D:\dev\ridealong`; Android builds use SDK CMake 3.31.6 (set by the config plugin). Owner column removed from the dev tracker. | Windows 260-char path limit; owner's request. |
+| 2026-11-29 | **App renamed from RideAlong to Arangkada** (Filipino: 'take off, full throttle'). Package ID is now `com.arangkada.app`, link scheme `arangkada`. Wordmark is ARANG**KADA** in the same style. The repo and folder keep the old `ridealong` name for now. | Owner's choice. Checked: no app named Arangkada; arangkada.app, .net and getarangkada.com looked unregistered; arangkada.com is taken; 'Arangkada Philippines' is an unrelated business advocacy group. |

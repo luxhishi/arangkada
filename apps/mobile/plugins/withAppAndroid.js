@@ -14,8 +14,8 @@ const EXTRA_PERMISSIONS = [
 
 // Windows: the SDK's default CMake 3.22.1 ships ninja 1.10, which fails on React Native's
 // codegen object paths (> 260 chars) even with Windows long paths enabled. CMake 3.31.x
-// ships ninja 1.12, which honours long paths. Override with RIDEALONG_CMAKE_VERSION.
-const CMAKE_VERSION = process.env.RIDEALONG_CMAKE_VERSION ?? '3.31.6';
+// ships ninja 1.12, which honours long paths. Override with APP_CMAKE_VERSION.
+const CMAKE_VERSION = process.env.APP_CMAKE_VERSION ?? '3.31.6';
 
 function androidSdkDir() {
   return (
@@ -37,7 +37,7 @@ const withWindowsCMake = (config) =>
       const cmakeDir = path.join(sdk, 'cmake', CMAKE_VERSION);
       if (!fs.existsSync(path.join(cmakeDir, 'bin', 'cmake.exe'))) {
         console.warn(
-          `[withRideAlongAndroid] CMake ${CMAKE_VERSION} not found in ${sdk}. ` +
+          `[withAppAndroid] CMake ${CMAKE_VERSION} not found in ${sdk}. ` +
             `Install it (SDK Manager -> SDK Tools -> CMake) or the C++ build may hit Windows' 260-char path limit.`,
         );
         return mod;
@@ -57,7 +57,7 @@ const withWindowsCMake = (config) =>
   ]);
 
 /** @type {import('expo/config-plugins').ConfigPlugin} */
-const withRideAlongAndroid = (config) => {
+const withAppAndroid = (config) => {
   config = withAndroidManifest(config, (mod) => {
     AndroidConfig.Permissions.ensurePermissions(mod.modResults, EXTRA_PERMISSIONS);
     return mod;
@@ -65,4 +65,4 @@ const withRideAlongAndroid = (config) => {
   return withWindowsCMake(config);
 };
 
-module.exports = withRideAlongAndroid;
+module.exports = withAppAndroid;
