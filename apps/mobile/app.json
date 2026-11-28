@@ -49,6 +49,20 @@
       ],
       "expo-sharing",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RideAlong uses the camera so you can take a profile photo.",
+          "photosPermission": "RideAlong uses your photos so you can pick a profile photo.",
+          "colors": {
+            "cropToolbarColor": "#15181D",
+            "cropToolbarIconColor": "#F2F2F0",
+            "cropToolbarActionTextColor": "#FF6A13",
+            "cropBackButtonIconColor": "#F2F2F0",
+            "cropBackgroundColor": "#0B0D10"
+          }
+        }
+      ],
+      [
         "@livekit/react-native-expo-plugin",
         {
           "android": {

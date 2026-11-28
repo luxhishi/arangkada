@@ -11,11 +11,10 @@ import { Icon } from '@/components/Icon';
 import { MemberMarker } from '@/components/MemberMarker';
 import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { useMyPosition } from '@/features/location/useMyPosition';
+import { firstNameOf, initialsOf, useProfile } from '@/features/profile/profileStore';
 import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
-// Until the profile screen exists, you show up with placeholder initials and paint.
-const ME = { initials: 'ME', paint: 'blue', name: 'You' } as const;
 const MANILA = { lat: 14.5995, lng: 120.9842 };
 
 function agoLabel(ms: number) {
@@ -29,6 +28,15 @@ export default function CircleHome() {
   const insets = useSafeAreaInsets();
   const map = useRef<RideMapHandle>(null);
   const { permission, position, place, requestPermission } = useMyPosition();
+  const profile = useProfile((s) => s.profile);
+  const first = firstNameOf(profile.displayName);
+  const ME = {
+    initials: initialsOf(profile.displayName),
+    paint: profile.paint,
+    photo: profile.photoUri,
+    marker: first || 'You',
+    row: first ? `${first} (You)` : 'You',
+  };
   const [ghost, setGhost] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [sheetHeight, setSheetHeight] = useState(260);
@@ -64,7 +72,13 @@ export default function CircleHome() {
         attributionBottomInset={sheetHeight + spacing.sm}>
         {position ? (
           <MapPin id="me" at={position}>
-            <MemberMarker initials={ME.initials} paint={ME.paint} label={ME.name} ghost={ghost} />
+            <MemberMarker
+              initials={ME.initials}
+              paint={ME.paint}
+              photoUrl={ME.photo}
+              label={ME.marker}
+              ghost={ghost}
+            />
           </MapPin>
         ) : undefined}
       </RideMap>
@@ -115,7 +129,7 @@ export default function CircleHome() {
 
       {/* The Grid */}
       <View
-        style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}
+        style={[styles.sheet, { paddingBottom: spacing.md }]}
         onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
         <View style={styles.handle} />
         <View style={styles.sheetHeader}>
@@ -131,7 +145,8 @@ export default function CircleHome() {
           <GridRow
             initials={ME.initials}
             paint={ME.paint}
-            name={ME.name}
+            name={ME.row}
+            photoUrl={ME.photo}
             dimmed={ghost}
             place={
               ghost
