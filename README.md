@@ -1,6 +1,8 @@
-<p align="center">
-  <img src="design/promo/RideAlong_01.jpg" alt="RideAlong: Every run, together." width="420">
-</p>
+
+
+https://github.com/user-attachments/assets/24b091db-1308-4be7-b9ea-836e108ca7db
+
+
 
 # RideAlong
 
