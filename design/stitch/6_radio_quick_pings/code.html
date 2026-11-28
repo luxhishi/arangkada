@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideAlong — Radio &amp; Quick Pings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D10',
+        'on-background': '#F2F2F0',
+        'surface': '#15181D',
+        'on-surface': '#F2F2F0',
+        'surface-elevated': '#1E222A',
+        'on-surface-elevated': '#F2F2F0',
+        'surface-muted': '#252A34',
+        'on-surface-muted': '#B8BCC4',
+        'primary': '#FF6A13',
+        'on-primary': '#0B0D10',
+        'outline': '#2D323D',
+        'outline-subtle': '#21252D',
+        'car-blue': '#4DA3FF',
+        'car-purple': '#B78CFF',
+        'car-green': '#5BD6A4',
+        'car-yellow': '#F7D154',
+        'car-white': '#F2F2F0',
+        'status-live': '#5BD6A4',
+        'status-warning': '#F7D154',
+        'status-danger': '#FF5449',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between px-gutter-md py-gutter-lg gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to cruise map" class="w-12 h-12 bg-surface border border-outline rounded-lg inline-flex items-center justify-center text-on-surface hover:bg-surface-elevated shrink-0">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-status-live">5 Drivers Connected</span>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg uppercase text-on-background">
+            TEAM RADIO · CH 1
+          </h1>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-md flex-1">
+      <!-- Now Talking Card -->
+      <section class="bg-surface border border-car-purple rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full ring-4 ring-car-purple ring-offset-2 ring-offset-surface overflow-hidden shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya Lin" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-purple">Now Talking</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Maya Lin</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">93 RX-7 FD</span>
+          </div>
+        </div>
+
+        <!-- Audio Waveform -->
+        <div class="flex items-center gap-1 h-8 shrink-0" aria-label="Audio waveform">
+          <span class="w-1 h-3 bg-car-purple rounded-full"></span>
+          <span class="w-1 h-6 bg-car-purple rounded-full"></span>
+          <span class="w-1 h-8 bg-car-purple rounded-full"></span>
+          <span class="w-1 h-4 bg-car-purple rounded-full"></span>
+          <span class="w-1 h-7 bg-car-purple rounded-full"></span>
+          <span class="w-1 h-3 bg-car-purple rounded-full"></span>
+        </div>
+      </section>
+
+      <!-- Recent Transmissions & Pings -->
+      <section class="bg-surface border border-outline-subtle rounded-lg p-3 flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Recent Channel Log</span>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full ring-2 ring-car-yellow overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai Morales" class="w-full h-full object-cover">
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kai: Gas stop at Shell</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">2m</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full ring-2 ring-car-green overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon Vance" class="w-full h-full object-cover">
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Devon: Clear ahead, rolling</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">5m</span>
+        </div>
+      </section>
+
+      <!-- 3x3 Quick Ping Buttons Grid (Line Icons Only) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Quick Pings</span>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-status-warning">local_gas_station</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Gas stop</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">restaurant</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Food stop</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">pan_tool</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Pull over</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-primary">groups</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Regroup</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-status-warning">speed</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Slow down</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-status-danger">wrong_location</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Off route</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-status-danger">warning</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Hazard</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-on-surface">photo_camera</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Photo op</span>
+          </button>
+
+          <button type="button" class="ping-btn min-h-[56px] bg-surface border border-outline rounded-lg p-2 flex flex-col items-center justify-center gap-1 hover:border-primary active:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-status-live">thumb_up</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">All good</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Large Steering-Wheel Push-to-Talk Button -->
+    <footer class="flex flex-col items-center gap-2 pt-2">
+      <button id="pttBtn" type="button" aria-label="Hold to talk" class="w-28 h-28 rounded-full bg-primary text-on-primary border-4 border-surface-elevated ring-2 ring-primary flex flex-col items-center justify-center gap-1 transition-transform duration-state-change active:scale-95">
+        <span class="material-symbols-outlined text-[32px]">mic</span>
+        <span id="pttLabel" data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Hold to talk</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const pttBtn = document.getElementById('pttBtn');
+    const pttLabel = document.getElementById('pttLabel');
+    pttBtn.addEventListener('pointerdown', () => {
+      pttLabel.textContent = 'Transmitting';
+      pttBtn.classList.add('scale-95');
+    });
+    const release = () => {
+      pttLabel.textContent = 'Hold to talk';
+      pttBtn.classList.remove('scale-95');
+    };
+    pttBtn.addEventListener('pointerup', release);
+    pttBtn.addEventListener('pointerleave', release);
+  </script>
+
+
+</body></html>

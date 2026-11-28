@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideAlong — Active Cruise</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D10',
+        'on-background': '#F2F2F0',
+        'surface': '#15181D',
+        'on-surface': '#F2F2F0',
+        'surface-elevated': '#1E222A',
+        'on-surface-elevated': '#F2F2F0',
+        'surface-muted': '#252A34',
+        'on-surface-muted': '#B8BCC4',
+        'primary': '#FF6A13',
+        'on-primary': '#0B0D10',
+        'outline': '#2D323D',
+        'outline-subtle': '#21252D',
+        'car-blue': '#4DA3FF',
+        'car-purple': '#B78CFF',
+        'car-green': '#5BD6A4',
+        'car-yellow': '#F7D154',
+        'car-white': '#F2F2F0',
+        'status-live': '#5BD6A4',
+        'status-warning': '#F7D154',
+        'status-danger': '#FF5449',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dark Map with Route + Checkered Destination Pin + Moving Member Markers -->
+    <div class="relative w-full min-h-[380px] flex-1 bg-background overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 390 400" fill="none" aria-hidden="true">
+        <rect width="390" height="400" fill="#0B0D10"></rect>
+        <path d="M-20 70 L410 110 M-20 200 L410 175 M-20 310 L410 340 M70 -10 L100 410 M240 -10 L210 410" stroke="#15181D" stroke-width="10"></path>
+        <path d="M70 360 C 90 290, 145 270, 175 210 C 205 150, 260 155, 295 95" stroke="#2D323D" stroke-width="14" stroke-linecap="round"></path>
+        <!-- Active Cruise Route Line -->
+        <path d="M70 360 C 90 290, 145 270, 175 210 C 205 150, 260 155, 295 95" stroke="#FF6A13" stroke-width="4" stroke-linecap="round"></path>
+      </svg>
+
+      <!-- Top Bar: Cruise Name + LIVE Badge -->
+      <header class="relative z-20 p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="bg-surface border border-outline rounded-lg px-4 py-2.5 flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary">route</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Angeles Crest Run</span>
+        </div>
+
+        <div class="bg-surface border border-outline rounded-lg px-3 py-2.5 flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-status-live"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-status-live">LIVE</span>
+        </div>
+      </header>
+
+      <!-- Orange Checkered-Flag Destination Pin -->
+      <div class="absolute top-16 right-12 z-10 flex flex-col items-center">
+        <div class="bg-primary text-on-primary rounded-md px-2.5 py-1 flex items-center gap-1.5 border border-background">
+          <span class="material-symbols-outlined text-[16px]">sports_score</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tabular-nums">MEET · 24 MIN</span>
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-primary"></div>
+      </div>
+
+      <!-- Member Marker P1: Jordan (Blue) with Direction Arrow -->
+      <div class="absolute top-36 left-48 z-10 flex flex-col items-center">
+        <span class="material-symbols-outlined text-[18px] text-car-blue -mb-1" style="transform: rotate(35deg);">navigation</span>
+        <div class="w-10 h-10 rounded-full ring-2 ring-car-blue ring-offset-2 ring-offset-background overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCierXOGLTGoq8qgr4NKSBT08K-Eas9pjyPVa811XqVNeJev0DF0B6BXS_S9ediNuPqFC73gXlAYjNOJmqVQumGhO0xz-fmMcN9vEPmTo5PvDgItPvT8SpO8AcNOm11XNPHbBJ0Or927RRCw76HqY3PeTp2-_e6WXuWS9TyO2QTWiFGUaKbGz5XzleZkJLuODEOb3OC1b7hcKEKu4pr1D--CUaNFwRhEuAoEVAWFbwbblKIQGnsYgWD" alt="Jordan" class="w-full h-full object-cover">
+        </div>
+      </div>
+
+      <!-- Member Marker P2: Maya (Purple) with Direction Arrow -->
+      <div class="absolute top-50 left-36 z-10 flex flex-col items-center">
+        <span class="material-symbols-outlined text-[18px] text-car-purple -mb-1" style="transform: rotate(25deg);">navigation</span>
+        <div class="w-10 h-10 rounded-full ring-2 ring-car-purple ring-offset-2 ring-offset-background overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya" class="w-full h-full object-cover">
+        </div>
+      </div>
+
+      <!-- Member Marker P3: Devon (Green) with Direction Arrow -->
+      <div class="absolute top-64 left-24 z-10 flex flex-col items-center">
+        <span class="material-symbols-outlined text-[18px] text-car-green -mb-1" style="transform: rotate(40deg);">navigation</span>
+        <div class="w-9 h-9 rounded-full ring-2 ring-car-green ring-offset-2 ring-offset-background overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon" class="w-full h-full object-cover">
+        </div>
+      </div>
+
+      <!-- Member Marker P4: Kai (Yellow) - Gas stop -->
+      <div class="absolute bottom-10 left-10 z-10 flex flex-col items-center">
+        <span class="material-symbols-outlined text-[18px] text-car-yellow -mb-1" style="transform: rotate(15deg);">navigation</span>
+        <div class="w-9 h-9 rounded-full ring-2 ring-car-yellow ring-offset-2 ring-offset-background overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Timing Tower Bottom Sheet -->
+    <section class="relative z-20 bg-surface border-t border-outline rounded-t-xl px-gutter-md pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="w-10 h-1 bg-outline rounded-full mx-auto"></div>
+
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Timing Tower</h2>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">5 CARS · 18.4 MI</span>
+      </div>
+
+      <!-- P1 - P5 Rows -->
+      <div class="flex flex-col divide-y divide-outline-subtle">
+        <!-- P1 -->
+        <div class="py-2 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-primary w-6 tabular-nums">P1</span>
+            <div class="w-9 h-9 rounded-full ring-2 ring-car-blue ring-offset-1 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCierXOGLTGoq8qgr4NKSBT08K-Eas9pjyPVa811XqVNeJev0DF0B6BXS_S9ediNuPqFC73gXlAYjNOJmqVQumGhO0xz-fmMcN9vEPmTo5PvDgItPvT8SpO8AcNOm11XNPHbBJ0Or927RRCw76HqY3PeTp2-_e6WXuWS9TyO2QTWiFGUaKbGz5XzleZkJLuODEOb3OC1b7hcKEKu4pr1D--CUaNFwRhEuAoEVAWFbwbblKIQGnsYgWD" alt="Jordan Reyes" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface leading-none">EK9 CIVIC</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Jordan Reyes</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">24 MIN</span>
+        </div>
+
+        <!-- P2 -->
+        <div class="py-2 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface w-6 tabular-nums">P2</span>
+            <div class="w-9 h-9 rounded-full ring-2 ring-car-purple ring-offset-1 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya Lin" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface leading-none">RX-7 FD</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Maya Lin</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">25 MIN</span>
+        </div>
+
+        <!-- P3 -->
+        <div class="py-2 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface w-6 tabular-nums">P3</span>
+            <div class="w-9 h-9 rounded-full ring-2 ring-car-green ring-offset-1 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon Vance" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface leading-none">S2000</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Devon Vance</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">26 MIN</span>
+        </div>
+
+        <!-- P4 with yellow Gas stop status -->
+        <div class="py-2 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface w-6 tabular-nums">P4</span>
+            <div class="w-9 h-9 rounded-full ring-2 ring-car-yellow ring-offset-1 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai Morales" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface leading-none">E30 M3</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Kai Morales</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="bg-surface-elevated border border-status-warning rounded-sm px-2 py-0.5 inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px] text-status-warning">local_gas_station</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-status-warning">Gas stop</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">31 MIN</span>
+          </div>
+        </div>
+
+        <!-- P5 -->
+        <div class="py-2 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface w-6 tabular-nums">P5</span>
+            <div class="w-9 h-9 rounded-full ring-2 ring-car-white ring-offset-1 ring-offset-surface bg-car-white text-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SP</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface leading-none">GR86</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Samira Patel</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">28 MIN</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Open in Maps + Radio -->
+      <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[48px] px-3 py-3 bg-surface border border-outline text-on-surface rounded-lg font-headline text-headline-md uppercase tracking-wide inline-flex items-center justify-center gap-1.5 hover:bg-surface-elevated whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <span data-design-text-token="headline-md">Open in Maps</span>
+        </button>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[48px] px-4 py-3 bg-primary text-on-primary rounded-lg font-headline text-headline-md uppercase tracking-wide inline-flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-95">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+          <span data-design-text-token="headline-md">Radio</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

@@ -57,7 +57,8 @@
         }
       ],
       "@config-plugins/react-native-webrtc",
-      "./plugins/withRideAlongAndroid"
+      "./plugins/withRideAlongAndroid",
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": true,

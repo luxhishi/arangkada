@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideAlong — Start a Cruise</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D10',
+        'on-background': '#F2F2F0',
+        'surface': '#15181D',
+        'on-surface': '#F2F2F0',
+        'surface-elevated': '#1E222A',
+        'on-surface-elevated': '#F2F2F0',
+        'surface-muted': '#252A34',
+        'on-surface-muted': '#B8BCC4',
+        'primary': '#FF6A13',
+        'on-primary': '#0B0D10',
+        'outline': '#2D323D',
+        'outline-subtle': '#21252D',
+        'car-blue': '#4DA3FF',
+        'car-purple': '#B78CFF',
+        'car-green': '#5BD6A4',
+        'car-yellow': '#F7D154',
+        'car-white': '#F2F2F0',
+        'status-live': '#5BD6A4',
+        'status-warning': '#F7D154',
+        'status-danger': '#FF5449',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between px-gutter-md py-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center gap-gutter-sm">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to circle" class="w-12 h-12 bg-surface border border-outline rounded-lg inline-flex items-center justify-center text-on-surface hover:bg-surface-elevated shrink-0">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+      <div class="flex flex-col">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">Night Crew</span>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg uppercase text-on-background">
+          NEW CRUISE
+        </h1>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg flex-1">
+      <!-- Destination Search + Drop a Pin -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Destination</span>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-3.5 pointer-events-none">search</span>
+            <input type="search" value="Angeles Crest Overlook" placeholder="Search destination" class="min-h-[48px] w-full bg-surface border border-outline rounded-lg pl-11 pr-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+          <button type="button" class="min-h-[48px] px-3.5 bg-surface-elevated border border-outline rounded-lg inline-flex items-center gap-1.5 text-on-surface hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-[20px] text-primary">add_location_alt</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Drop a pin</span>
+          </button>
+        </div>
+
+        <!-- Quick Picks -->
+        <div class="grid grid-cols-2 gap-gutter-sm pt-1">
+          <button type="button" class="min-h-[48px] bg-surface border border-primary rounded-lg p-3 flex items-center gap-gutter-sm text-left">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0">local_parking</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Usual meet spot</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">24 MIN · 18 MI</span>
+            </div>
+          </button>
+          <button type="button" class="min-h-[48px] bg-surface border border-outline rounded-lg p-3 flex items-center gap-gutter-sm text-left hover:bg-surface-elevated">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted shrink-0">history</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Last cruise</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">PCH · 32 MIN</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Select Circle Members to Invite -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Invite Crew</span>
+          <span id="inviteCount" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary tabular-nums">4 SELECTED</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm" id="memberCards">
+          <button type="button" class="member-invite-card min-h-[48px] bg-surface-elevated border border-primary rounded-lg p-3 flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded-full ring-2 ring-car-purple ring-offset-2 ring-offset-surface-elevated overflow-hidden shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya Lin" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Maya Lin</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-purple">93 RX-7 FD</span>
+              </div>
+            </div>
+            <span class="invite-check material-symbols-outlined text-[24px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          </button>
+
+          <button type="button" class="member-invite-card min-h-[48px] bg-surface-elevated border border-primary rounded-lg p-3 flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded-full ring-2 ring-car-green ring-offset-2 ring-offset-surface-elevated overflow-hidden shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon Vance" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Devon Vance</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-green">04 S2000</span>
+              </div>
+            </div>
+            <span class="invite-check material-symbols-outlined text-[24px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          </button>
+
+          <button type="button" class="member-invite-card min-h-[48px] bg-surface-elevated border border-primary rounded-lg p-3 flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded-full ring-2 ring-car-yellow ring-offset-2 ring-offset-surface-elevated overflow-hidden shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai Morales" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kai Morales</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-yellow">89 E30 M3</span>
+              </div>
+            </div>
+            <span class="invite-check material-symbols-outlined text-[24px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          </button>
+
+          <button type="button" class="member-invite-card min-h-[48px] bg-surface-elevated border border-primary rounded-lg p-3 flex items-center justify-between gap-gutter-sm text-left">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-10 h-10 rounded-full ring-2 ring-car-white ring-offset-2 ring-offset-surface-elevated bg-car-white text-on-primary flex items-center justify-center shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SP</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Samira Patel</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-white">22 GR86</span>
+              </div>
+            </div>
+            <span class="invite-check material-symbols-outlined text-[24px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom-third primary & secondary actions -->
+    <footer class="flex flex-col gap-gutter-sm pt-gutter-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full px-6 py-3 bg-primary text-on-primary rounded-lg font-headline text-headline-md uppercase tracking-wide inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change hover:opacity-90 active:scale-95">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">sports_score</span>
+        <span data-design-text-token="headline-md">Roll out</span>
+      </button>
+
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[48px] w-full px-6 py-3 bg-surface border border-outline text-on-surface rounded-lg font-headline text-headline-md uppercase tracking-wide inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change hover:bg-surface-elevated">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">link</span>
+        <span data-design-text-token="headline-md">Share invite link</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.member-invite-card');
+    const inviteCount = document.getElementById('inviteCount');
+    cards.forEach(card => {
+      card.dataset.selected = 'true';
+      card.addEventListener('click', () => {
+        const isSelected = card.dataset.selected === 'true';
+        card.dataset.selected = isSelected ? 'false' : 'true';
+        const icon = card.querySelector('.invite-check');
+        if (isSelected) {
+          card.classList.remove('bg-surface-elevated', 'border-primary');
+          card.classList.add('bg-surface', 'border-outline');
+          icon.textContent = 'radio_button_unchecked';
+          icon.style.fontVariationSettings = "'FILL' 0";
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-on-surface-muted');
+        } else {
+          card.classList.add('bg-surface-elevated', 'border-primary');
+          card.classList.remove('bg-surface', 'border-outline');
+          icon.textContent = 'check_circle';
+          icon.style.fontVariationSettings = "'FILL' 1";
+          icon.classList.add('text-primary');
+          icon.classList.remove('text-on-surface-muted');
+        }
+        const count = Array.from(cards).filter(c => c.dataset.selected === 'true').length;
+        inviteCount.textContent = count + ' SELECTED';
+      });
+    });
+  </script>
+
+
+</body></html>

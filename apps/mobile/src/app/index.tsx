@@ -1,307 +1,260 @@
-// M0 risk-spike test screen. Throwaway UI: proves background location + locked-screen radio.
-import { ForegroundAudio } from '@modules/foreground-audio';
-import * as Sharing from 'expo-sharing';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  PermissionsAndroid,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// Circle home (design/stitch/3_circle_home): full-screen dark map, your marker, The Grid.
+// Rows show where each person is ("On Lacson Street"), Life360-style, not their car.
+// Circles and other members come in later screens.
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { locationService } from '@/services/location/ExpoLocationService';
-import { voiceService, type VoiceState } from '@/services/voice';
-import { deviceLabel } from '@/spike/deviceId';
-import { clearLog, logEvent, logUri, readLog, type LoggedFix } from '@/spike/fixLog';
+import { GridRow } from '@/components/GridRow';
+import { Icon } from '@/components/Icon';
+import { MemberMarker } from '@/components/MemberMarker';
+import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
+import { useMyPosition } from '@/features/location/useMyPosition';
 import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { type } from '@/theme/typography';
 
-const CHANNEL = 'm0-radio';
-type Mode = 'cruise' | 'stress' | 'running' | null;
+// Until the profile screen exists, you show up with placeholder initials and paint.
+const ME = { initials: 'ME', paint: 'blue', name: 'You' } as const;
+const MANILA = { lat: 14.5995, lng: 120.9842 };
 
-async function requestAndroidPermission(
-  permission: (typeof PermissionsAndroid.PERMISSIONS)[keyof typeof PermissionsAndroid.PERMISSIONS],
-) {
-  if (Platform.OS !== 'android') return true;
-  const result = await PermissionsAndroid.request(permission);
-  return result === PermissionsAndroid.RESULTS.GRANTED;
+function agoLabel(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 30) return 'Just now';
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))}m ago`;
+  return `${Math.round(s / 3600)}h ago`;
 }
 
-function ageLabel(ms: number | null) {
-  if (ms === null) return '—';
-  const s = Math.round(ms / 1000);
-  return s < 120 ? `${s}s ago` : `${Math.round(s / 60)}m ago`;
-}
-
-export default function SpikeScreen() {
-  const [mode, setMode] = useState<Mode>(null);
-  const [fixCount, setFixCount] = useState(0);
-  const [lastFix, setLastFix] = useState<LoggedFix | null>(null);
-  const [maxGap, setMaxGap] = useState(0);
+export default function CircleHome() {
+  const insets = useSafeAreaInsets();
+  const map = useRef<RideMapHandle>(null);
+  const { permission, position, place, requestPermission } = useMyPosition();
+  const [ghost, setGhost] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const [batteryExempt, setBatteryExempt] = useState(true);
-  const [voice, setVoice] = useState<VoiceState>(voiceService.getState());
-  const [busy, setBusy] = useState(false);
-  const talkingRef = useRef(false);
+  const [sheetHeight, setSheetHeight] = useState(260);
+  const centeredOnce = useRef(false);
 
-  const applyLog = useCallback((lines: Awaited<ReturnType<typeof readLog>>) => {
-    const fixes = lines.filter((l): l is LoggedFix => l.kind === 'fix');
-    setFixCount(fixes.length);
-    setLastFix(fixes.at(-1) ?? null);
-    let gap = 0;
-    for (let i = 1; i < fixes.length; i++) {
-      const prev = fixes[i - 1];
-      const cur = fixes[i];
-      if (prev && cur) gap = Math.max(gap, cur.t - prev.t);
+  // Fly to you the first time a position arrives.
+  useEffect(() => {
+    if (position && !centeredOnce.current) {
+      centeredOnce.current = true;
+      map.current?.flyTo(position, 15);
     }
-    setMaxGap(gap);
-    setBatteryExempt(ForegroundAudio.isIgnoringBatteryOptimizations());
-    setNow(Date.now());
+  }, [position]);
+
+  // Keeps "2m ago" honest.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(t);
   }, []);
 
-  const refresh = useCallback(() => readLog().then(applyLog), [applyLog]);
-
-  useEffect(() => {
-    // Tracking survives JS reloads; reflect that instead of showing "Stopped".
-    locationService.isRunning().then((running) => setMode((m) => (running ? (m ?? 'running') : null)));
-    readLog().then(applyLog);
-    const timer = setInterval(refresh, 5000);
-    const unsubVoice = voiceService.subscribe(setVoice);
-    const sub = AppState.addEventListener('change', (s) => {
-      logEvent(deviceLabel, 'appState', s);
-      if (s === 'active') refresh();
-    });
-    return () => {
-      clearInterval(timer);
-      unsubVoice();
-      sub.remove();
-    };
-  }, [refresh, applyLog]);
-
-  const startTracking = async (next: 'cruise' | 'stress') => {
-    setBusy(true);
-    try {
-      await requestAndroidPermission(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      const ok = await locationService.requestPermissions();
-      if (!ok) {
-        Alert.alert(
-          'Location needed',
-          'In the settings screen, tap Permissions → Location → "Allow all the time", then come back and try again.',
-        );
-        return;
-      }
-      await locationService.start('cruise', next === 'stress' ? { distanceIntervalM: 0 } : undefined);
-      await logEvent(deviceLabel, 'trackingStart', next);
-      setMode(next);
-    } catch (e) {
-      Alert.alert('Could not start tracking', String(e));
-    } finally {
-      setBusy(false);
-    }
+  const recenter = () => {
+    if (position) map.current?.flyTo(position, 15);
+    else requestPermission();
   };
 
-  const stopTracking = async () => {
-    await locationService.stop();
-    await logEvent(deviceLabel, 'trackingStop');
-    setMode(null);
-    refresh();
-  };
-
-  const shareLog = async () => {
-    if (!(await Sharing.isAvailableAsync())) return Alert.alert('Sharing is not available');
-    await Sharing.shareAsync(logUri(), { mimeType: 'application/json', dialogTitle: 'M0 location log' });
-  };
-
-  const confirmClear = () =>
-    Alert.alert('Clear the log?', 'This deletes every fix recorded on this phone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Clear',
-        style: 'destructive',
-        onPress: () => {
-          clearLog();
-          refresh();
-        },
-      },
-    ]);
-
-  const joinRadio = async () => {
-    setBusy(true);
-    try {
-      const mic = await requestAndroidPermission(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      if (!mic) return Alert.alert('Microphone needed', 'Allow the microphone to use the radio.');
-      await requestAndroidPermission(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-      await voiceService.join(CHANNEL, deviceLabel);
-      await logEvent(deviceLabel, 'radioJoin');
-    } catch (e) {
-      Alert.alert('Could not join the radio', String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const leaveRadio = async () => {
-    await voiceService.leave();
-    await logEvent(deviceLabel, 'radioLeave');
-  };
-
-  const setTalking = (talking: boolean) => {
-    if (talkingRef.current === talking) return;
-    talkingRef.current = talking;
-    voiceService.setTalking(talking).catch((e: unknown) => Alert.alert('Mic error', String(e)));
-  };
-
-  const inRadio = voice.connection !== 'disconnected';
-  const lastAge = lastFix ? now - lastFix.rx : null;
+  const onMap = position && !ghost ? 1 : 0;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>
-          RIDE<Text style={{ color: colors.primary }}>ALONG</Text> · M0 SPIKE
+    <View style={styles.screen}>
+      <RideMap
+        ref={map}
+        initialCenter={position ?? MANILA}
+        initialZoom={position ? 15 : 11}
+        attributionBottomInset={sheetHeight + spacing.sm}>
+        {position ? (
+          <MapPin id="me" at={position}>
+            <MemberMarker initials={ME.initials} paint={ME.paint} label={ME.name} ghost={ghost} />
+          </MapPin>
+        ) : undefined}
+      </RideMap>
+
+      {/* Top bar: circle switcher and sharing toggle */}
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
+        <View style={styles.pill} accessibilityRole="text" accessibilityLabel="No circle yet">
+          <View style={[styles.dot, { backgroundColor: colors.textMuted }]} />
+          <Text style={styles.circleName}>No circle yet</Text>
+          <Icon name="expand_more" size={20} color={colors.textMuted} />
+        </View>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: !ghost }}
+          accessibilityLabel={
+            ghost ? 'Ghost Mode on. Tap to share your location' : 'Sharing on. Tap for Ghost Mode'
+          }
+          onPress={() => setGhost((g) => !g)}
+          style={[styles.pill, ghost && styles.pillGhost]}>
+          <Icon
+            name={ghost ? 'visibility_off' : 'visibility'}
+            size={20}
+            color={ghost ? colors.textMuted : colors.statusLive}
+          />
+          <Text style={[styles.pillLabel, ghost && { color: colors.textMuted }]}>
+            {ghost ? 'Ghost Mode' : 'Sharing on'}
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Map controls: M0 test tools (dev only) and recenter */}
+      <View style={[styles.mapControls, { bottom: sheetHeight + spacing.md }]} pointerEvents="box-none">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open M0 test tools"
+          onPress={() => router.push('/spike')}
+          style={styles.roundButton}>
+          <Icon name="science" size={22} color={colors.textMuted} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Center the map on you"
+          onPress={recenter}
+          style={styles.roundButton}>
+          <Icon name="my_location" size={22} />
+        </Pressable>
+      </View>
+
+      {/* The Grid */}
+      <View
+        style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}
+        onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
+        <View style={styles.handle} />
+        <View style={styles.sheetHeader}>
+          <Text style={styles.sheetTitle}>
+            The Grid · {onMap} {onMap === 1 ? 'driver' : 'drivers'}
+          </Text>
+          <Text style={[styles.sheetStatus, ghost && { color: colors.textMuted }]}>
+            {ghost ? 'Ghost' : 'All active'}
+          </Text>
+        </View>
+
+        {permission === 'granted' ? (
+          <GridRow
+            initials={ME.initials}
+            paint={ME.paint}
+            name={ME.name}
+            dimmed={ghost}
+            place={
+              ghost
+                ? 'Hidden from your circle'
+                : (place ?? (position ? 'Finding your street…' : 'Finding you…'))
+            }
+            distance={position ? '0.0 km' : '—'}
+            updated={position ? agoLabel(now - position.updatedAt) : ''}
+            onPress={position ? () => map.current?.flyTo(position, 16) : undefined}
+          />
+        ) : (
+          <View style={styles.row}>
+            <Icon name="location_off" size={28} color={colors.statusWarning} />
+            <View style={styles.rowText}>
+              <Text style={styles.rowName}>Location is off</Text>
+              <Text style={styles.rowPlace}>Turn it on to see where you are</Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={requestPermission} style={styles.smallPrimary}>
+              <Text style={styles.smallPrimaryText}>Turn on</Text>
+            </Pressable>
+          </View>
+        )}
+
+        <Text style={styles.empty}>
+          No crew yet. Create a circle and invite your friends to see them here.
         </Text>
-        <Text style={styles.muted}>{deviceLabel}</Text>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>BATTERY OPTIMIZATION</Text>
-          <Text style={[styles.body, { color: batteryExempt ? colors.statusLive : colors.statusWarning }]}>
-            {batteryExempt ? 'Exempt (unrestricted)' : 'Optimized: Android may stop tracking'}
-          </Text>
-          <Button label="Open battery settings" onPress={ForegroundAudio.openBatteryOptimizationSettings} />
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.label}>LOCATION</Text>
-          <Text style={styles.body}>
-            {mode === null
-              ? 'Stopped'
-              : mode === 'cruise'
-                ? 'Cruise · 4 s / 20 m'
-                : mode === 'stress'
-                  ? 'Stress · 4 s / 0 m'
-                  : 'Running'}
-          </Text>
-          <Stat label="Fixes logged" value={String(fixCount)} />
-          <Stat label="Last fix" value={ageLabel(lastAge)} />
-          <Stat label="Longest gap" value={`${Math.round(maxGap / 1000)} s`} />
-          <Stat label="Accuracy" value={lastFix?.acc != null ? `${Math.round(lastFix.acc)} m` : '—'} />
-          <Stat label="Battery" value={lastFix?.batt != null ? `${Math.round(lastFix.batt * 100)}%` : '—'} />
-          <View style={styles.row}>
-            <Button label="Cruise" primary onPress={() => startTracking('cruise')} disabled={busy} />
-            <Button label="Stress" onPress={() => startTracking('stress')} disabled={busy} />
-            <Button label="Stop" onPress={stopTracking} disabled={mode === null} />
-          </View>
-          <View style={styles.row}>
-            <Button label="Share log" onPress={shareLog} />
-            <Button label="Clear log" onPress={confirmClear} />
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.label}>TEAM RADIO · {CHANNEL.toUpperCase()}</Text>
-          <Text style={styles.body}>{voice.connection}</Text>
-          <Stat label="In channel" value={voice.participants.join(', ') || '—'} />
-          <Stat label="Talking now" value={voice.speakers.join(', ') || '—'} />
-          <View style={styles.row}>
-            {inRadio ? (
-              <Button label="Leave radio" onPress={leaveRadio} />
-            ) : (
-              <Button label="Join radio" primary onPress={joinRadio} disabled={busy} />
-            )}
-          </View>
-        </View>
-      </ScrollView>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Hold to talk"
-        disabled={voice.connection !== 'connected'}
-        onPressIn={() => setTalking(true)}
-        onPressOut={() => setTalking(false)}
-        style={[
-          styles.ptt,
-          voice.talking && styles.pttActive,
-          voice.connection !== 'connected' && styles.pttDisabled,
-        ]}>
-        <Text style={styles.pttText}>{voice.talking ? 'TALKING' : 'HOLD TO TALK'}</Text>
-      </Pressable>
-    </SafeAreaView>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.muted}>{label}</Text>
-      <Text style={styles.statValue}>{value}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: true }}
+          accessibilityHint="Available once you are in a circle"
+          disabled
+          style={[styles.cta, styles.ctaDisabled]}>
+          <Icon name="flag" size={22} color={colors.textMuted} />
+          <Text style={[styles.ctaText, { color: colors.textMuted }]}>Start a cruise</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
-function Button(props: { label: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={props.onPress}
-      disabled={props.disabled}
-      style={[styles.button, props.primary && styles.buttonPrimary, props.disabled && { opacity: 0.4 }]}>
-      <Text style={[styles.buttonText, props.primary && { color: colors.onPrimary }]}>{props.label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, gap: spacing.md, paddingBottom: 160 },
-  title: { color: colors.text, fontSize: 28, lineHeight: 32, fontWeight: '800', fontStyle: 'italic' },
-  label: { color: colors.textMuted, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, fontWeight: '700' },
-  body: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '500' },
-  muted: { color: colors.textMuted, fontSize: 15, lineHeight: 22 },
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.outlineSubtle,
-    borderWidth: 1,
-    borderRadius: radii.lg,
-    padding: spacing.md,
+  screen: { flex: 1, backgroundColor: colors.background },
+  topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     gap: spacing.sm,
   },
-  stat: { flexDirection: 'row', justifyContent: 'space-between' },
-  statValue: {
-    color: colors.text,
-    fontSize: 15,
-    fontVariant: ['tabular-nums'],
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  row: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', marginTop: spacing.xs },
-  button: {
+  pill: {
     minHeight: touchTarget,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.outline,
-    backgroundColor: colors.surfaceElevated,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
-  buttonPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  buttonText: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  ptt: {
-    position: 'absolute',
-    bottom: spacing.xl,
-    alignSelf: 'center',
-    width: 120,
-    height: 120,
+  pillGhost: { backgroundColor: colors.surfaceMuted },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  circleName: { ...type.headline, color: colors.text },
+  pillLabel: { ...type.label, color: colors.text },
+  mapControls: { position: 'absolute', right: spacing.md, gap: spacing.sm },
+  roundButton: {
+    width: touchTarget,
+    height: touchTarget,
     borderRadius: radii.full,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pttActive: { backgroundColor: colors.statusLive, transform: [{ scale: 1.08 }] },
-  pttDisabled: { backgroundColor: colors.surfaceMuted },
-  pttText: { color: colors.onPrimary, fontSize: 12, letterSpacing: 0.6, fontWeight: '800' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    borderTopWidth: 1,
+    borderColor: colors.outlineSubtle,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    gap: spacing.md,
+  },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.outline },
+  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sheetTitle: { ...type.headline, color: colors.text },
+  sheetStatus: { ...type.label, color: colors.statusLive },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  rowText: { flex: 1, minWidth: 0 },
+  rowName: { ...type.body, fontFamily: 'Barlow_600SemiBold', color: colors.text },
+  rowPlace: { ...type.body, color: colors.textMuted },
+  rowMeta: { alignItems: 'flex-end' },
+  metaStrong: { ...type.label, color: colors.text, fontVariant: ['tabular-nums'] },
+  metaMuted: { ...type.label, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  empty: { ...type.body, color: colors.textMuted },
+  smallPrimary: {
+    minHeight: touchTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+  },
+  smallPrimaryText: { ...type.label, fontSize: 15, color: colors.onPrimary },
+  cta: {
+    minHeight: 56,
+    borderRadius: radii.lg,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  ctaDisabled: { backgroundColor: colors.surfaceMuted },
+  ctaText: { ...type.headline, color: colors.onPrimary },
 });

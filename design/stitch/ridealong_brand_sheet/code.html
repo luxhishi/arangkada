@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideAlong — Brand Sheet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D10',
+        'on-background': '#F2F2F0',
+        'surface': '#15181D',
+        'on-surface': '#F2F2F0',
+        'surface-elevated': '#1E222A',
+        'on-surface-elevated': '#F2F2F0',
+        'surface-muted': '#252A34',
+        'on-surface-muted': '#B8BCC4',
+        'primary': '#FF6A13',
+        'on-primary': '#0B0D10',
+        'outline': '#2D323D',
+        'outline-subtle': '#21252D',
+        'car-blue': '#4DA3FF',
+        'car-purple': '#B78CFF',
+        'car-green': '#5BD6A4',
+        'car-yellow': '#F7D154',
+        'car-white': '#F2F2F0',
+        'status-live': '#5BD6A4',
+        'status-warning': '#F7D154',
+        'status-danger': '#FF5449',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full max-w-[1440px] mx-auto bg-background px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Brand Sheet Header -->
+    <header class="flex items-center justify-between border-b border-outline-subtle pb-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="w-3 h-3 rounded-full bg-primary"></span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-wider text-on-background">RIDEALONG · BRAND IDENTITY SHEET</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">TAGLINE: NEVER CRUISE ALONE.</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">SPEC 01 · 1440×1024</span>
+      </div>
+    </header>
+
+    <!-- Main 12-Column Presentation Grid -->
+    <main class="grid grid-cols-12 gap-gutter-md flex-1">
+
+      <!-- 1. Primary Lockup (Span 8) -->
+      <section class="col-span-8 bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between min-h-[260px]">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">01 · PRIMARY LOCKUP (HORIZONTAL)</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">SAFETY ORANGE + OFF-WHITE</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-gutter-lg py-gutter-lg">
+          <!-- Geometric Location Pin + 3 Stacked Convoy Chevrons -->
+          <svg class="w-24 h-24 shrink-0" viewBox="0 0 96 96" fill="none" aria-label="RideAlong mark">
+            <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="8" stroke-linejoin="round"></path>
+            <path d="M34 55L48 43L62 55" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+
+          <!-- Condensed Slightly Italic Wordmark with Speed Cut -->
+          <div class="flex flex-col gap-1">
+            <svg class="w-[380px] h-16" viewBox="0 0 380 64" fill="none" aria-label="RIDEALONG wordmark">
+              <text x="4" y="52" fill="#F2F2F0" font-family="&#39;Barlow Condensed&#39;, sans-serif" font-weight="700" font-style="italic" font-size="60" letter-spacing="2">RIDE<tspan fill="#FF6A13">ALONG</tspan></text>
+              <path d="M8 60H174L182 56H372" stroke="#FF6A13" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-outline-subtle pt-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">PIN + 3-CHEVRON CONVOY FORMATION</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">BARLOW CONDENSED BOLD ITALIC</span>
+        </div>
+      </section>
+
+      <!-- 2. Stacked Lockup (Span 4) -->
+      <section class="col-span-4 bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between min-h-[260px]">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">02 · STACKED LOCKUP</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">WITH TAGLINE</span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center gap-gutter-sm py-gutter-md">
+          <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="8" stroke-linejoin="round"></path>
+            <path d="M34 55L48 43L62 55" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <svg class="w-56 h-10" viewBox="0 0 240 42" fill="none" aria-hidden="true">
+            <text x="12" y="34" fill="#F2F2F0" font-family="&#39;Barlow Condensed&#39;, sans-serif" font-weight="700" font-style="italic" font-size="38" letter-spacing="1.5">RIDE<tspan fill="#FF6A13">ALONG</tspan></text>
+          </svg>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Never cruise alone.</span>
+        </div>
+
+        <div class="border-t border-outline-subtle pt-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">USE FOR SPLASH &amp; SIGN IN</span>
+        </div>
+      </section>
+
+      <!-- 3. App Icon Versions (Span 6) -->
+      <section class="col-span-6 bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">03 · APP ICON SCALE</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">1024PX · 180PX · 64PX · 32PX</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Orange Tile + Dark Mark -->
+          <div class="flex items-end gap-gutter-md">
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-24 h-24 rounded-xl bg-primary flex items-center justify-center">
+                <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="9" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55" stroke="#0B0D10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M34 42L48 30L62 42" stroke="#0B0D10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M37 29L48 19L59 29" stroke="#0B0D10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">1024PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-16 h-16 rounded-lg bg-primary flex items-center justify-center">
+                <svg class="w-11 h-11" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="9" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55M34 42L48 30L62 42M37 29L48 19L59 29" stroke="#0B0D10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">180PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-12 h-12 rounded-md bg-primary flex items-center justify-center">
+                <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="10" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55M34 40L48 28L62 40" stroke="#0B0D10" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">64PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="12" stroke-linejoin="round"></path>
+                  <path d="M33 54L48 41L63 54M35 37L48 25L61 37" stroke="#0B0D10" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">32PX</span>
+            </div>
+          </div>
+
+          <!-- Dark Tile + Orange Mark -->
+          <div class="flex items-end gap-gutter-md">
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-24 h-24 rounded-xl bg-background border border-outline flex items-center justify-center">
+                <svg class="w-16 h-16" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="9" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">1024PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-16 h-16 rounded-lg bg-background border border-outline flex items-center justify-center">
+                <svg class="w-11 h-11" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="9" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">180PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-12 h-12 rounded-md bg-background border border-outline flex items-center justify-center">
+                <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="10" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55M34 40L48 28L62 40" stroke="#F2F2F0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">64PX</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-8 h-8 rounded-sm bg-background border border-outline flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="12" stroke-linejoin="round"></path>
+                  <path d="M33 54L48 41L63 54M35 37L48 25L61 37" stroke="#FF6A13" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">32PX</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Monochrome + 6. Clear-Space & Min-Size Rules (Span 6) -->
+      <section class="col-span-6 bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">04 · MONOCHROME &amp; CLEAR SPACE</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">1X PIN MODULE</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <!-- Off-white on dark -->
+          <div class="bg-background border border-outline rounded-md p-gutter-md flex flex-col items-center justify-center gap-2">
+            <div class="flex items-center gap-3">
+              <svg class="w-10 h-10" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#F2F2F0" stroke-width="9" stroke-linejoin="round"></path>
+                <path d="M34 55L48 43L62 55M34 42L48 30L62 42M37 29L48 19L59 29" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md italic uppercase text-on-background">RIDEALONG</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">LIGHT ON ASPHALT</span>
+          </div>
+
+          <!-- Dark on off-white -->
+          <div class="bg-car-white rounded-md p-gutter-md flex flex-col items-center justify-center gap-2">
+            <div class="flex items-center gap-3">
+              <svg class="w-10 h-10" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="9" stroke-linejoin="round"></path>
+                <path d="M34 55L48 43L62 55M34 42L48 30L62 42M37 29L48 19L59 29" stroke="#0B0D10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md italic uppercase text-on-primary">RIDEALONG</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-primary">DARK ON OFF-WHITE</span>
+          </div>
+        </div>
+
+        <!-- Clear-space & Minimum-size notes -->
+        <div class="bg-surface-elevated border border-outline-subtle rounded-md p-3 flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">CLEAR SPACE &amp; MINIMUM SIZE</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+              Maintain 0.5× pin-width clear space on all sides. Minimum size: 32px icon mark, 120px full lockup.
+            </p>
+          </div>
+          <div class="border border-dashed border-primary p-2 rounded-sm shrink-0">
+            <svg class="w-8 h-8" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="9" stroke-linejoin="round"></path>
+              <path d="M34 55L48 43L62 55M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Logo on Context (Span 12) -->
+      <section class="col-span-12 bg-surface border border-outline-subtle rounded-lg p-gutter-lg grid grid-cols-12 gap-gutter-lg items-center">
+        <!-- Phone Home Screen Mock (Span 4) -->
+        <div class="col-span-4 flex items-center gap-gutter-md">
+          <div class="w-56 bg-background border-2 border-outline rounded-xl p-4 flex flex-col gap-3 shrink-0">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">23:42</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted">signal_cellular_alt</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                  <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#0B0D10" stroke-width="11" stroke-linejoin="round"></path>
+                  <path d="M34 55L48 43L62 55M34 40L48 28L62 40" stroke="#0B0D10" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+              <div class="w-10 h-10 rounded-md bg-surface-elevated border border-outline-subtle"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">05 · IN CONTEXT</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">HOME SCREEN</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Instant recognition among neutral dark-mode icons.</p>
+          </div>
+        </div>
+
+        <!-- Dark Night-Road Photo Area (Span 8) -->
+        <div class="col-span-8 relative h-44 rounded-lg overflow-hidden border border-outline flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDI97iwQS4XJ0g86DfluNza_2tysn-n3QNHl6QjhjnvU62SU14Biv8DO9MmlK2SS7Dsc3oJ2lyNEUP_GKM-_TGZwdmKD3Etpxxa7d4tijQtf6OeG3AYsed8hYpB7GPfiUm3GppaUFmVwwZ937sGV-vgEbCL7tcKyY3V4PXpvqFemlp2CLr8BprL69NIf5XeRM1-0fiKB_pSKmOycmQlcOw4bDx3DyYs-EdF3o3Eu2qz15H-AvkFcbeZsbg" alt="Dark night mountain road" class="absolute inset-0 w-full h-full object-cover">
+          <div class="relative z-10 bg-background/80 border border-outline rounded-lg px-8 py-4 flex items-center gap-gutter-md">
+            <svg class="w-12 h-12 shrink-0" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="9" stroke-linejoin="round"></path>
+              <path d="M34 55L48 43L62 55M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div class="flex flex-col">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg italic uppercase text-on-background leading-none">RIDEALONG</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">NEVER CRUISE ALONE.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

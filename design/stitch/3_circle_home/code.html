@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideAlong — Circle Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D10',
+        'on-background': '#F2F2F0',
+        'surface': '#15181D',
+        'on-surface': '#F2F2F0',
+        'surface-elevated': '#1E222A',
+        'on-surface-elevated': '#F2F2F0',
+        'surface-muted': '#252A34',
+        'on-surface-muted': '#B8BCC4',
+        'primary': '#FF6A13',
+        'on-primary': '#0B0D10',
+        'outline': '#2D323D',
+        'outline-subtle': '#21252D',
+        'car-blue': '#4DA3FF',
+        'car-purple': '#B78CFF',
+        'car-green': '#5BD6A4',
+        'car-yellow': '#F7D154',
+        'car-white': '#F2F2F0',
+        'status-live': '#5BD6A4',
+        'status-warning': '#F7D154',
+        'status-danger': '#FF5449',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-background flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Screen Dark Night Map Canvas -->
+    <div class="relative w-full min-h-[450px] flex-1 bg-background overflow-hidden">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 390 480" fill="none" aria-hidden="true">
+        <!-- Urban & canyon road grid -->
+        <rect width="390" height="480" fill="#0B0D10"></rect>
+        <path d="M-20 80 L410 130 M-20 210 L410 180 M-20 330 L410 370 M60 -10 L110 490 M210 -10 L180 490 M320 -10 L350 490" stroke="#15181D" stroke-width="10"></path>
+        <path d="M-20 140 C 90 120, 170 250, 290 240 C 350 235, 380 190, 410 160" stroke="#21252D" stroke-width="14" stroke-linecap="round"></path>
+        <path d="M130 -10 C 140 120, 110 240, 220 350 C 270 400, 290 440, 300 490" stroke="#2D323D" stroke-width="16" stroke-linecap="round"></path>
+        <path d="M130 -10 C 140 120, 110 240, 220 350 C 270 400, 290 440, 300 490" stroke="#1E222A" stroke-width="2" stroke-dasharray="10 10"></path>
+      </svg>
+
+      <!-- Top Floating Bar: Circle Switcher + Ghost Mode Toggle -->
+      <header class="relative z-20 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <!-- Circle Switcher -->
+          <button type="button" class="min-h-[48px] bg-surface border border-outline rounded-lg px-4 py-2 flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-status-live"></span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Night Crew</span>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted">expand_more</span>
+          </button>
+
+          <!-- Prominent Location Sharing / Ghost Mode Toggle -->
+          <button id="ghostToggleBtn" type="button" class="min-h-[48px] bg-surface border border-outline rounded-lg px-3.5 py-2 flex items-center gap-gutter-sm transition-colors duration-state-change">
+            <span id="ghostIcon" class="material-symbols-outlined text-[20px] text-status-live">visibility</span>
+            <span id="ghostLabel" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">Sharing on</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Map Member Markers -->
+      <!-- Member 1: Jordan (Blue) -->
+      <div class="absolute top-28 left-10 z-10 flex flex-col items-center">
+        <div class="w-12 h-12 rounded-full ring-2 ring-car-blue ring-offset-2 ring-offset-background bg-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCierXOGLTGoq8qgr4NKSBT08K-Eas9pjyPVa811XqVNeJev0DF0B6BXS_S9ediNuPqFC73gXlAYjNOJmqVQumGhO0xz-fmMcN9vEPmTo5PvDgItPvT8SpO8AcNOm11XNPHbBJ0Or927RRCw76HqY3PeTp2-_e6WXuWS9TyO2QTWiFGUaKbGz5XzleZkJLuODEOb3OC1b7hcKEKu4pr1D--CUaNFwRhEuAoEVAWFbwbblKIQGnsYgWD" alt="Jordan Reyes" class="w-full h-full object-cover">
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-car-blue mt-0.5"></div>
+        <div class="bg-surface border border-outline rounded-sm px-2 py-0.5 mt-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">JR · EK9 CIVIC</span>
+        </div>
+      </div>
+
+      <!-- Member 2: Maya (Purple) -->
+      <div class="absolute top-40 right-10 z-10 flex flex-col items-center">
+        <div class="w-12 h-12 rounded-full ring-2 ring-car-purple ring-offset-2 ring-offset-background bg-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya Lin" class="w-full h-full object-cover">
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-car-purple mt-0.5"></div>
+        <div class="bg-surface border border-outline rounded-sm px-2 py-0.5 mt-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">ML · RX-7 FD</span>
+        </div>
+      </div>
+
+      <!-- Member 3: Devon (Green) -->
+      <div class="absolute top-64 left-32 z-10 flex flex-col items-center">
+        <div class="w-11 h-11 rounded-full ring-2 ring-car-green ring-offset-2 ring-offset-background bg-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon Vance" class="w-full h-full object-cover">
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-car-green mt-0.5"></div>
+        <div class="bg-surface border border-outline rounded-sm px-2 py-0.5 mt-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">DV · S2000</span>
+        </div>
+      </div>
+
+      <!-- Member 4: Kai (Yellow) -->
+      <div class="absolute bottom-12 left-8 z-10 flex flex-col items-center">
+        <div class="w-11 h-11 rounded-full ring-2 ring-car-yellow ring-offset-2 ring-offset-background bg-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai Morales" class="w-full h-full object-cover">
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-car-yellow mt-0.5"></div>
+        <div class="bg-surface border border-outline rounded-sm px-2 py-0.5 mt-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">KM · E30 M3</span>
+        </div>
+      </div>
+
+      <!-- Member 5: Samira (White, Initials fallback) -->
+      <div class="absolute bottom-8 right-10 z-10 flex flex-col items-center">
+        <div class="w-11 h-11 rounded-full ring-2 ring-car-white ring-offset-2 ring-offset-background bg-car-white text-on-primary flex items-center justify-center">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase">SP</span>
+        </div>
+        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-car-white mt-0.5"></div>
+        <div class="bg-surface border border-outline rounded-sm px-2 py-0.5 mt-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface">SP · GR86</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Members List + Start a Cruise -->
+    <section class="relative z-20 bg-surface border-t border-outline rounded-t-xl px-gutter-md pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="w-10 h-1 bg-outline rounded-full mx-auto mb-1"></div>
+
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">The Grid · 5 Drivers</h2>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-status-live">All active</span>
+      </div>
+
+      <!-- Members List -->
+      <div class="flex flex-col divide-y divide-outline-subtle">
+        <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full ring-2 ring-car-blue ring-offset-2 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCierXOGLTGoq8qgr4NKSBT08K-Eas9pjyPVa811XqVNeJev0DF0B6BXS_S9ediNuPqFC73gXlAYjNOJmqVQumGhO0xz-fmMcN9vEPmTo5PvDgItPvT8SpO8AcNOm11XNPHbBJ0Or927RRCw76HqY3PeTp2-_e6WXuWS9TyO2QTWiFGUaKbGz5XzleZkJLuODEOb3OC1b7hcKEKu4pr1D--CUaNFwRhEuAoEVAWFbwbblKIQGnsYgWD" alt="Jordan Reyes" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Jordan Reyes (You)</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-blue">99 EK9 CIVIC</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">0.0 MI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">Just now</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full ring-2 ring-car-purple ring-offset-2 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5il5tjZnMTXZ06K5iDGB8_Mjz9u3wW9EyybBUhMRpQgrgAVG9HZO5LcOO-FD6ym1d-ehz1XYzZcxg2r1o-ybmKDh7ZVHRIZ-RANzki6kOXEJJFk484Grks2GcCBqfEQyrRg3ZpdGM0KWEGcviE8ls5Q-aI6XG9ChM8eth2pnVzxkbTbAMkmWKdynPbldUAeF1Kj3pdx74GriLWHWkbhpRssdYugBBAhEiwgd8Gxwqq8pjSxQa" alt="Maya Lin" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Maya Lin</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-purple">93 RX-7 FD</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">1.4 MI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">1m ago</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full ring-2 ring-car-green ring-offset-2 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCkSFMD9n6dntkMlX2p81B_7dXzQgffCxhz9kxYNx8JMrWUM3fReqiAxA67kzKV1j4cKh7oGiUPm3wRvxuyXuZw-fRvs6BPLswKKkow7cWTkogXEiNOOc6XLVl0ZYsNF7t4_zRflTxLSN0BKLKVbo1oRP1UK74UJLD0q3_HnTHNshKxwkzctiUJPJg4TFBUu8IflWc0LrkMIVC-Kr6oZ4Xicdlerj_vmDZmyaZa8Sa6CTlDIQeBNg" alt="Devon Vance" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Devon Vance</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-green">04 S2000</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">2.1 MI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">2m ago</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full ring-2 ring-car-yellow ring-offset-2 ring-offset-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6E_2-GCLgvp0Aiv97TM8wnujxC7JrM78qxFJDHEAZTZOWeEq4-t6FCNYgJpaC7cR9mp06EufSRLWYNQNddgWkEOjJuXcQ3HOC6Ev6GjI6PXZkqu6fC0Tlzv_WwFopw8WAleGl5uFuQdbMuwrlXTRdND5lkXgSz_tCoyPC81H0lMbevfQD-RsCKeQk-N5NPuq6E7Uv-qDVSp-cV4Aa6JsLMd4aD4vpUYCP4OjJUvmJPnIaOA" alt="Kai Morales" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kai Morales</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-yellow">89 E30 M3</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">3.8 MI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">4m ago</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full ring-2 ring-car-white ring-offset-2 ring-offset-surface bg-car-white text-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SP</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Samira Patel</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-car-white">22 GR86</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface tabular-nums">4.5 MI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted tabular-nums">5m ago</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[48px] w-full mt-1 px-6 py-3 bg-primary text-on-primary rounded-lg font-headline text-headline-md uppercase tracking-wide inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change hover:opacity-90 active:scale-95">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">flag</span>
+        <span data-design-text-token="headline-md">Start a cruise</span>
+      </button>
+    </section>
+  </div>
+
+  <script>
+    const ghostBtn = document.getElementById('ghostToggleBtn');
+    const ghostIcon = document.getElementById('ghostIcon');
+    const ghostLabel = document.getElementById('ghostLabel');
+    let ghostMode = false;
+    ghostBtn.addEventListener('click', () => {
+      ghostMode = !ghostMode;
+      if (ghostMode) {
+        ghostIcon.textContent = 'visibility_off';
+        ghostIcon.classList.remove('text-status-live');
+        ghostIcon.classList.add('text-status-warning');
+        ghostLabel.textContent = 'Ghost Mode';
+      } else {
+        ghostIcon.textContent = 'visibility';
+        ghostIcon.classList.remove('text-status-warning');
+        ghostIcon.classList.add('text-status-live');
+        ghostLabel.textContent = 'Sharing on';
+      }
+    });
+  </script>
+
+
+</body></html>
