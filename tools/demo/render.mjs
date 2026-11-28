@@ -1,5 +1,5 @@
 // Renders tools/demo/index.html frame by frame with the installed Microsoft Edge,
-// then encodes an MP4 (and a GIF) with ffmpeg.
+// then encodes an MP4 with ffmpeg.
 //   node demo/render.mjs [--fps 30] [--out ../design/demo] [--frames-only] [--at 12.5]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -61,9 +61,5 @@ const mp4 = path.join(outDir, 'ridealong-demo.mp4');
 execFileSync(ffmpeg, ['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(framesDir, '%05d.jpg'),
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
 
-const gif = path.join(outDir, 'ridealong-demo.gif');
-execFileSync(ffmpeg, ['-y', '-v', 'error', '-i', mp4, '-vf',
-  'fps=8,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
-  gif], { stdio: 'inherit' });
-
-for (const f of [mp4, gif]) console.log(`${f}  ${(fs.statSync(f).size / 1e6).toFixed(1)} MB`);
+// Keep under 10 MB so it can be uploaded to a GitHub README as an inline video.
+console.log(`${mp4}  ${(fs.statSync(mp4).size / 1e6).toFixed(1)} MB`);

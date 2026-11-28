@@ -2,6 +2,8 @@
 
 https://github.com/user-attachments/assets/24b091db-1308-4be7-b9ea-836e108ca7db
 
+<p align="center"><sub>Animated mockup of the planned app.</sub></p>
+
 
 
 # RideAlong
@@ -11,12 +13,6 @@ https://github.com/user-attachments/assets/24b091db-1308-4be7-b9ea-836e108ca7db
 RideAlong is for friends who drive somewhere together, each in their own car. Your crew shares a live map, and when you head out as a group, everyone follows one destination pin. You see each other's ETAs and talk over push-to-talk radio, so nobody has to text at a red light or wonder who got lost at the last exit.
 
 Think Life360 for people who care about their cars, with a motorsport pit-wall feel.
-
-<p align="center">
-  <img src="design/demo/ridealong-demo.gif" alt="RideAlong demo: live crew map, Ghost Mode, starting a cruise, the Timing Tower, team radio and run complete" width="640">
-</p>
-
-<p align="center"><sub>Animated mockup of the planned app. Full-quality video: <a href="design/demo/ridealong-demo.mp4">ridealong-demo.mp4</a></sub></p>
 
 ---
 
