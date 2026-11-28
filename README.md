@@ -10,6 +10,12 @@ RideAlong is for friends who drive somewhere together, each in their own car. Yo
 
 Think Life360 for people who care about their cars, with a motorsport pit-wall feel.
 
+<p align="center">
+  <img src="design/demo/ridealong-demo.gif" alt="RideAlong demo: live crew map, Ghost Mode, starting a cruise, the Timing Tower, team radio and run complete" width="720">
+</p>
+
+<p align="center"><sub>Animated mockup of the planned app. Full-quality video: <a href="design/demo/ridealong-demo.mp4">ridealong-demo.mp4</a></sub></p>
+
 ---
 
 ## How it works

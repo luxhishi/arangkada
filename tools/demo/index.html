@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RideAlong demo</title>
+<style>
+  /* Pit Wall tokens (docs/BRIEF.md §6) */
+  :root {
+    --bg: #0B0D10; --surface: #15181D; --elev: #1E222A; --muted: #252A34;
+    --text: #F2F2F0; --text-muted: #B8BCC4; --outline: #2D323D; --outline-subtle: #21252D;
+    --orange: #FF6A13; --live: #5BD6A4; --warn: #F7D154; --danger: #FF5449;
+    --blue: #4DA3FF; --purple: #B78CFF; --green: #5BD6A4; --yellow: #F7D154; --white: #F2F2F0;
+  }
+  @font-face { font-family: 'BC'; src: url('../../apps/mobile/node_modules/@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf'); }
+  @font-face { font-family: 'BCI'; src: url('../../apps/mobile/node_modules/@expo-google-fonts/barlow-condensed/700Bold_Italic/BarlowCondensed_700Bold_Italic.ttf'); }
+  @font-face { font-family: 'B5'; src: url('../../apps/mobile/node_modules/@expo-google-fonts/barlow/500Medium/Barlow_500Medium.ttf'); }
+  @font-face { font-family: 'B6'; src: url('../../apps/mobile/node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf'); }
+  @font-face { font-family: 'MS'; src: url('../../apps/mobile/node_modules/@expo-google-fonts/material-symbols/400Regular/MaterialSymbols_400Regular.ttf'); }
+
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  * { box-sizing: border-box; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); }
+  .layer { position: absolute; inset: 0; }
+  .ms { font-family: 'MS'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none;
+        white-space: nowrap; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; display: inline-block; }
+
+  /* ---------- Ambient ---------- */
+  #glow { background: radial-gradient(900px 640px at var(--gx, 30%) var(--gy, 40%), rgba(255,106,19,0.15), transparent 70%),
+                      radial-gradient(800px 600px at 88% 92%, rgba(77,163,255,0.05), transparent 70%); }
+  #road { left: -500px; right: -500px; top: 520px; height: 300px; transform: rotate(-26deg); opacity: 0.55;
+          background: #12151A; border-top: 1px solid #1a1e25; border-bottom: 1px solid #1a1e25; }
+  #road::after { content: ''; position: absolute; left: 0; right: 0; top: 148px; height: 5px;
+          background: repeating-linear-gradient(90deg, rgba(255,106,19,0.5) 0 70px, transparent 70px 140px);
+          background-position-x: var(--dash, 0px); }
+
+  /* ---------- Brand (intro/outro) ---------- */
+  .brand { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .brand svg { width: 150px; height: 150px; }
+  .word { font-family: 'BCI'; font-size: 176px; line-height: 1; letter-spacing: 2px; margin-top: 20px; }
+  .word .a { color: var(--orange); }
+  .cut { height: 7px; width: 780px; margin-top: 4px; background: var(--orange); transform-origin: left center;
+         clip-path: polygon(0 0, 58% 0, 60% 100%, 100% 100%, 100% 100%, 0 100%); }
+  .tag { font-family: 'B5'; font-size: 46px; color: var(--text-muted); margin-top: 34px; }
+  .chips { display: flex; gap: 14px; margin-top: 46px; flex-wrap: wrap; justify-content: center; max-width: 1400px; }
+  .chip { font-family: 'BC'; font-size: 27px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text);
+          padding: 10px 20px; border: 1px solid var(--outline); border-radius: 12px; background: rgba(21,24,29,0.9); }
+  .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); margin-right: 12px; vertical-align: 3px; }
+  .foot { font-family: 'BC'; font-size: 29px; letter-spacing: 2px; color: var(--text-muted); margin-top: 48px; text-transform: uppercase; }
+  .foot b { color: var(--orange); font-weight: normal; }
+
+  /* ---------- Chapter copy ---------- */
+  #copy { left: 160px; top: 0; bottom: 0; width: 880px; display: flex; flex-direction: column; justify-content: center; }
+  .kicker { font-family: 'BC'; font-size: 30px; letter-spacing: 6px; text-transform: uppercase; display: flex; align-items: center; }
+  .kicker i { width: 14px; height: 14px; border-radius: 50%; background: var(--orange); margin-right: 18px; }
+  .eyebrow { font-family: 'BC'; font-size: 30px; letter-spacing: 4px; color: var(--orange); text-transform: uppercase; margin-top: 64px; }
+  .headline { font-family: 'BC'; font-size: 132px; line-height: 0.94; text-transform: uppercase; margin-top: 18px; }
+  .headline em { font-style: normal; color: var(--orange); }
+  .bar { width: 110px; height: 8px; background: var(--orange); margin-top: 46px; border-radius: 2px; transform-origin: left; }
+  .sub { font-family: 'B5'; font-size: 40px; line-height: 1.4; color: var(--text-muted); margin-top: 36px; max-width: 800px; }
+  .counter { position: absolute; right: 130px; top: 92px; font-family: 'BC'; font-size: 46px; letter-spacing: 3px; color: var(--text-muted); }
+
+  /* ---------- Phone ---------- */
+  #phoneWrap { left: 1150px; top: 72px; width: 430px; height: 932px; }
+  .phone { position: absolute; inset: 0; border-radius: 60px; background: #050608; padding: 13px;
+           box-shadow: 0 0 0 2px #2a2f39, 0 40px 120px rgba(0,0,0,0.75), 0 0 140px rgba(255,106,19,0.10); }
+  .screen { position: absolute; left: 13px; top: 13px; width: 390px; height: 845px; border-radius: 47px; overflow: hidden; background: #0C0E12;
+            transform-origin: 0 0; transform: scale(1.035); }
+  .sb { position: absolute; left: 0; right: 0; top: 0; height: 40px; display: flex; justify-content: space-between; align-items: center;
+        padding: 6px 30px 0; font-family: 'B6'; font-size: 15px; color: var(--text); z-index: 30; }
+  .sb .ms { font-size: 17px; margin-left: 4px; }
+
+  /* Map */
+  #map { position: absolute; inset: 0; overflow: hidden; }
+  #mapInner { position: absolute; left: 0; top: 0; width: 1200px; height: 2400px; transform-origin: 0 0; }
+  #mapInner svg { position: absolute; inset: 0; }
+  .mlabel { position: absolute; font-family: 'BC'; font-size: 22px; letter-spacing: 2px; color: #4a515e; text-transform: uppercase; white-space: nowrap; }
+  .marker { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .marker .inner { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+  .av { border-radius: 50%; border: 2.5px solid; padding: 2px; background: var(--bg); }
+  .av .fill { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+              font-family: 'BC'; color: #0B0D10; }
+  .ptr { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid; margin-top: -1px; }
+  .mtag { margin-top: 4px; padding: 2px 8px; border-radius: 7px; background: var(--elev); border: 1px solid var(--outline);
+          font-family: 'BC'; font-size: 12px; letter-spacing: 0.7px; text-transform: uppercase; white-space: nowrap; }
+  .heading { position: absolute; left: 50%; top: -14px; transform-origin: 50% 36px; font-size: 18px; }
+  .pin { position: absolute; left: 0; top: 0; }
+  .pin .inner { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
+  .pin .flag { padding: 5px 10px; border-radius: 8px; background: var(--orange); color: #0B0D10; font-family: 'BC'; font-size: 14px; letter-spacing: 1px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+  .pin .dot { width: 22px; height: 22px; border-radius: 50%; border: 5px solid var(--orange); background: var(--bg); margin-top: 6px; box-shadow: 0 0 0 8px rgba(255,106,19,0.18); }
+
+  /* Top bar */
+  .topbar { position: absolute; left: 14px; right: 14px; top: 46px; display: flex; justify-content: space-between; z-index: 20; }
+  .pill { height: 46px; padding: 0 14px; border-radius: 15px; background: var(--surface); border: 1px solid var(--outline);
+          display: flex; align-items: center; gap: 8px; }
+  .pill .name { font-family: 'BC'; font-size: 20px; text-transform: uppercase; }
+  .pill .lbl { font-family: 'BC'; font-size: 13px; letter-spacing: 0.8px; text-transform: uppercase; }
+  .ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); }
+
+  /* Bottom sheet */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--outline-subtle);
+           border-radius: 22px 22px 0 0; padding: 8px 16px 22px; z-index: 15; }
+  .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--outline); margin: 0 auto 10px; }
+  .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .sh .t { font-family: 'BC'; font-size: 20px; text-transform: uppercase; }
+  .sh .s { font-family: 'BC'; font-size: 12px; letter-spacing: 0.8px; color: var(--live); text-transform: uppercase; }
+  .row { position: relative; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 8px; margin: 0 -8px; border-radius: 12px; }
+  .row .tx { flex: 1; min-width: 0; }
+  .row .n { font-family: 'B6'; font-size: 15px; line-height: 19px; }
+  .row .p { font-family: 'B5'; font-size: 13.5px; line-height: 18px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { text-align: right; font-family: 'BC'; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; line-height: 16px; }
+  .row .m .d { color: var(--text-muted); }
+  .cta { height: 52px; border-radius: 15px; background: var(--orange); color: #0B0D10; display: flex; align-items: center; justify-content: center; gap: 8px;
+         font-family: 'BC'; font-size: 21px; text-transform: uppercase; margin-top: 10px; }
+  .cta .ms { font-size: 22px; }
+  .ghostcta { background: var(--elev); color: var(--text); border: 1px solid var(--outline); }
+
+  /* New cruise */
+  .field { height: 46px; border-radius: 12px; background: var(--elev); border: 1px solid var(--outline); display: flex; align-items: center; gap: 8px; padding: 0 12px;
+           font-family: 'B5'; font-size: 15px; color: var(--text); }
+  .field .ms { color: var(--orange); font-size: 20px; }
+  .caret { display: inline-block; width: 2px; height: 18px; background: var(--orange); margin-left: 1px; vertical-align: -3px; }
+  .sublbl { font-family: 'BC'; font-size: 12px; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; margin: 12px 0 6px; }
+  .invites { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .inv { height: 46px; border-radius: 12px; background: var(--elev); border: 1.5px solid var(--outline); display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+  .inv .n { font-family: 'B6'; font-size: 13px; line-height: 15px; }
+  .inv .c { font-family: 'BC'; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .inv .ck { margin-left: auto; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--outline); display: flex; align-items: center; justify-content: center; }
+  .inv .ck .ms { font-size: 16px; color: #0B0D10; }
+
+  /* Timing tower */
+  .trow { position: absolute; left: 16px; right: 16px; height: 50px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--outline-subtle); }
+  .trow .pos { width: 26px; font-family: 'BC'; font-size: 20px; }
+  .trow .car { font-family: 'BC'; font-size: 17px; text-transform: uppercase; line-height: 18px; }
+  .trow .drv { font-family: 'BC'; font-size: 11px; letter-spacing: 0.6px; color: var(--text-muted); text-transform: uppercase; }
+  .trow .eta { margin-left: auto; font-family: 'BC'; font-size: 15px; letter-spacing: 0.5px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .status { padding: 3px 8px; border-radius: 7px; border: 1px solid var(--warn); color: var(--warn); font-family: 'BC'; font-size: 11px; letter-spacing: 0.6px; display: flex; gap: 4px; align-items: center; }
+  .status .ms { font-size: 14px; }
+  .live { display: flex; align-items: center; gap: 6px; font-family: 'BC'; font-size: 13px; color: var(--live); letter-spacing: 0.8px; }
+  .twobtn { position: absolute; left: 16px; right: 16px; bottom: 20px; display: flex; gap: 10px; }
+  .twobtn div { flex: 1; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+                font-family: 'BC'; font-size: 19px; text-transform: uppercase; }
+
+  /* Radio */
+  #radio { position: absolute; inset: 0; background: #0C0E12; z-index: 25; padding: 52px 16px 0; }
+  .rh { display: flex; align-items: center; gap: 12px; }
+  .rh .back { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--outline); display: flex; align-items: center; justify-content: center; }
+  .rh .k { font-family: 'BC'; font-size: 11px; letter-spacing: 1px; color: var(--live); text-transform: uppercase; }
+  .rh .t { font-family: 'BC'; font-size: 24px; text-transform: uppercase; }
+  .talk { margin-top: 16px; height: 86px; border-radius: 16px; border: 1.5px solid var(--purple); background: rgba(183,140,255,0.08);
+          display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  .talk .k { font-family: 'BC'; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .talk .n { font-family: 'BC'; font-size: 22px; text-transform: uppercase; line-height: 22px; }
+  .talk .c { font-family: 'BC'; font-size: 12px; letter-spacing: 0.6px; color: var(--text-muted); text-transform: uppercase; }
+  .wave { margin-left: auto; display: flex; align-items: center; gap: 3px; height: 40px; }
+  .wave i { width: 4px; border-radius: 2px; }
+  .log { margin-top: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--outline-subtle); padding: 10px 12px; }
+  .log .k { font-family: 'BC'; font-size: 11px; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+  .lrow { display: flex; align-items: center; gap: 8px; height: 30px; font-family: 'B5'; font-size: 13.5px; }
+  .lrow .tm { margin-left: auto; font-family: 'BC'; font-size: 11px; color: var(--text-muted); }
+  .pings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .pg { height: 64px; border-radius: 13px; background: var(--surface); border: 1px solid var(--outline); display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 4px; font-family: 'BC'; font-size: 11.5px; letter-spacing: 0.6px; text-transform: uppercase; }
+  .pg .ms { font-size: 22px; }
+  .ptt { position: absolute; left: 50%; bottom: 30px; width: 112px; height: 112px; margin-left: -56px; border-radius: 50%; background: var(--orange);
+         display: flex; flex-direction: column; align-items: center; justify-content: center; color: #0B0D10; font-family: 'BC'; font-size: 12px; letter-spacing: 0.8px; }
+  .ptt .ms { font-size: 28px; }
+
+  /* Run complete */
+  #done { position: absolute; left: 0; right: 0; bottom: 0; z-index: 22; }
+  .banner { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); padding: 8px 16px; border-radius: 10px; background: var(--orange); color: #0B0D10;
+            font-family: 'BC'; font-size: 20px; letter-spacing: 1px; white-space: nowrap; z-index: 23; }
+  .stats { display: flex; gap: 8px; margin-top: 8px; }
+  .stat { flex: 1; border-radius: 12px; background: var(--elev); padding: 10px; }
+  .stat .v { font-family: 'BC'; font-size: 26px; }
+  .stat .l { font-family: 'BC'; font-size: 11px; letter-spacing: 0.8px; color: var(--text-muted); text-transform: uppercase; }
+  .finish { display: flex; gap: 8px; margin-top: 12px; }
+  .note { margin-top: 12px; display: flex; gap: 8px; align-items: center; font-family: 'B5'; font-size: 13.5px; color: var(--text-muted); }
+  .note .ms { color: var(--live); font-size: 18px; }
+
+  /* Touch feedback */
+  .touch { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,0.28);
+           border: 2.5px solid rgba(255,255,255,0.85); z-index: 50; pointer-events: none; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="glow"></div>
+  <div class="layer" id="road"></div>
+
+  <!-- Intro / outro -->
+  <div class="layer brand" id="brand">
+    <svg viewBox="0 0 96 96" fill="none" id="mark">
+      <path d="M48 8C28.1 8 12 24.1 12 44C12 66.4 38.6 85.8 45.2 90.2C46.9 91.3 49.1 91.3 50.8 90.2C57.4 85.8 84 66.4 84 44C84 24.1 67.9 8 48 8Z" stroke="#FF6A13" stroke-width="8" stroke-linejoin="round"/>
+      <path id="c1" d="M34 55L48 43L62 55" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="c2" d="M34 42L48 30L62 42" stroke="#F2F2F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="c3" d="M37 29L48 19L59 29" stroke="#FF6A13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="word" id="word">RIDE<span class="a">ALONG</span></div>
+    <div class="cut" id="cut"></div>
+    <div class="tag" id="tag">Every run, together.</div>
+    <div class="chips" id="chips">
+      <div class="chip"><i></i>Live crew map</div><div class="chip"><i></i>Ghost Mode</div><div class="chip"><i></i>Cruises</div>
+      <div class="chip"><i></i>Live ETAs</div><div class="chip"><i></i>Timing Tower</div><div class="chip"><i></i>Team radio</div>
+      <div class="chip"><i></i>Quick pings</div><div class="chip"><i></i>Auto-end on arrival</div>
+    </div>
+    <div class="foot" id="foot">Android-first <b>·</b> React Native + Expo <b>·</b> github.com/luxhishi/ridealong</div>
+  </div>
+
+  <!-- Chapter copy -->
+  <div class="layer" id="copy">
+    <div class="kicker"><i></i>RIDEALONG</div>
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="headline" id="headline"></div>
+    <div class="bar" id="bar"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="counter" id="counter"></div>
+
+  <!-- Phone -->
+  <div class="layer" id="phoneWrap"><div class="phone"></div>
+    <div class="screen" id="screen">
+      <div class="sb"><span>9:41</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_full</span></span></div>
+      <div id="map"><div id="mapInner"><svg id="roads" width="1200" height="2400" viewBox="0 0 1200 2400"></svg></div></div>
+      <div id="markers"></div>
+
+      <div class="topbar" id="topHome">
+        <div class="pill"><span class="ldot"></span><span class="name">Night Crew</span><span class="ms" style="font-size:20px;color:var(--text-muted)">expand_more</span></div>
+        <div class="pill" id="sharePill"><span class="ms" id="shareIcon" style="font-size:20px;color:var(--live)">visibility</span><span class="lbl" id="shareLbl">Sharing on</span></div>
+      </div>
+      <div class="topbar" id="topCruise">
+        <div class="pill"><span class="ms" style="font-size:20px;color:var(--orange)">route</span><span class="name">Patag Run</span></div>
+        <div class="pill"><span class="live"><span class="ldot"></span>LIVE</span></div>
+      </div>
+
+      <div class="sheet" id="sheetHome">
+        <div class="handle"></div>
+        <div class="sh"><span class="t">The Grid · 5 drivers</span><span class="s">All active</span></div>
+        <div id="gridRows"></div>
+        <div class="cta" id="startCta"><span class="ms">flag</span>Start a cruise</div>
+      </div>
+
+      <div class="sheet" id="sheetNew">
+        <div class="handle"></div>
+        <div class="sh"><span class="t">New cruise</span><span class="s" style="color:var(--text-muted)">Night Crew</span></div>
+        <div class="field"><span class="ms">search</span><span id="destText"></span><span class="caret" id="caret"></span></div>
+        <div class="sublbl">Invite the grid</div>
+        <div class="invites" id="invites"></div>
+        <div class="cta" id="rollCta"><span class="ms">sports_score</span>Roll out</div>
+      </div>
+
+      <div class="sheet" id="tower" style="height:372px">
+        <div class="handle"></div>
+        <div class="sh"><span class="t">Timing Tower</span><span class="s" style="color:var(--text-muted)">5 cars · 22 km</span></div>
+        <div id="towerRows"></div>
+        <div class="twobtn"><div style="background:var(--elev);border:1px solid var(--outline)"><span class="ms" style="font-size:20px">map</span>Open in maps</div>
+          <div style="background:var(--orange);color:#0B0D10"><span class="ms" style="font-size:20px">mic</span>Radio</div></div>
+      </div>
+
+      <div id="radio">
+        <div class="rh"><div class="back"><span class="ms" style="font-size:22px">arrow_back</span></div>
+          <div><div class="k">5 drivers connected</div><div class="t">Team radio · CH 1</div></div></div>
+        <div class="talk" id="talk"></div>
+        <div class="log"><div class="k">Recent channel log</div><div id="logRows"></div></div>
+        <div class="sublbl" style="margin-top:14px">Quick pings</div>
+        <div class="pings" id="pings"></div>
+        <div class="ptt" id="ptt"><span class="ms">mic</span>HOLD TO TALK</div>
+      </div>
+
+      <div class="banner" id="banner">RUN COMPLETE · PATAG</div>
+      <div class="sheet" id="done">
+        <div class="handle"></div>
+        <div class="sh"><span class="t">Run complete</span><span class="s">5 / 5 cars in</span></div>
+        <div class="stats"><div class="stat"><div class="v">22 km</div><div class="l">Distance</div></div>
+          <div class="stat"><div class="v">41 min</div><div class="l">Time</div></div><div class="stat"><div class="v">1</div><div class="l">Stop</div></div></div>
+        <div class="finish" id="finish"></div>
+        <div class="note"><span class="ms">location_on</span>Location sharing back to circle mode</div>
+        <div class="cta ghostcta"><span class="ms">arrow_back</span>Back to circle</div>
+      </div>
+
+      <div class="touch" id="touch"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data =================================================================
+const C = { blue: '#4DA3FF', purple: '#B78CFF', green: '#5BD6A4', yellow: '#F7D154', white: '#F2F2F0' };
+const CREW = [
+  { id: 'IS', name: 'Isaiah (You)', short: 'You', car: 'Mazda RX-8', model: 'RX-8', paint: C.blue, home: [560, 1290], place: 'On Lacson Street', dist: '0.0 km', ago: 'Just now' },
+  { id: 'RI', name: 'Richard', short: 'Richard', car: 'Toyota Land Cruiser', model: 'Land Cruiser', paint: C.purple, home: [300, 1050], place: 'On BS Aquino Drive', dist: '2.1 km', ago: '1m ago' },
+  { id: 'CE', name: 'Ceus', short: 'Ceus', car: 'Honda NSX', model: 'NSX', paint: C.green, home: [840, 1500], place: 'On Burgos Avenue', dist: '1.8 km', ago: '2m ago' },
+  { id: 'RY', name: 'Ryan', short: 'Ryan', car: 'Subaru WRX', model: 'WRX', paint: C.yellow, home: [380, 1760], place: 'On Araneta Street', dist: '2.4 km', ago: '4m ago' },
+  { id: 'MA', name: 'Martin', short: 'Martin', car: 'Nissan Patrol', model: 'Patrol', paint: C.white, home: [930, 930], place: 'Near Mandalagan', dist: '3.1 km', ago: '5m ago' },
+];
+// Route to Patag (map coordinates) and where each car starts on it (0..1).
+const ROUTE = [[560, 1330], [560, 1100], [565, 860], [600, 700], [700, 560], [830, 430], [960, 300], [1060, 190]];
+const DEST = [1060, 190];
+const PROGRESS = { IS: [0.30, 0.86], RI: [0.22, 0.74], CE: [0.15, 0.66], MA: [0.10, 0.56], RY: [0.06, 0.40] };
+
+// ===== Timeline =============================================================
+const CH = [
+  { id: 'map',    start: 3.6,  end: 11.0, eyebrow: '01 — Live map',       head: 'See your crew.<br><em>Live.</em>',           sub: 'Your circle on one dark map. Each row says where they are, in plain words.' },
+  { id: 'ghost',  start: 11.0, end: 15.6, eyebrow: '02 — Ghost Mode',     head: 'Go dark<br><em>in one tap.</em>',             sub: 'Stop sharing instantly. Your crew sees “Ghost Mode”, never a stale pin.' },
+  { id: 'new',    start: 15.6, end: 21.6, eyebrow: '03 — Start a cruise', head: 'Drop a pin.<br><em>Roll out.</em>',          sub: 'Pick the meet spot, pick the grid, and everyone gets the call.' },
+  { id: 'cruise', start: 21.6, end: 29.4, eyebrow: '04 — Timing Tower',   head: 'One pin.<br><em>Everyone rolls.</em>',       sub: 'Live ETAs for every car, ranked P1 to P5, timing-tower style.' },
+  { id: 'radio',  start: 29.4, end: 35.4, eyebrow: '05 — Team radio',     head: 'Hands on<br><em>the wheel.</em>',             sub: 'Push-to-talk, plus one-tap pings for gas stops, regroups and hazards.' },
+  { id: 'done',   start: 35.4, end: 40.2, eyebrow: '06 — Run complete',   head: 'All cars in.<br><em>Auto.</em>',              sub: 'The cruise ends itself when the last car arrives. Sharing drops back to normal.' },
+];
+const OUTRO = 40.2;
+window.DURATION = 46;
+
+// ===== Helpers ==============================================================
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const inout = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+const between = (t, a, b, f = 0.4) => Math.min(ease(prog(t, a, a + f)), 1 - ease(prog(t, b - f, b)));
+const set = (el, o, ty = 0) => { el.style.opacity = o; el.style.transform = ty ? `translateY(${ty}px)` : ''; el.style.display = o <= 0.001 ? 'none' : ''; };
+
+function along(pts, x) {
+  const segs = []; let total = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); segs.push(d); total += d; }
+  let d = clamp(x) * total;
+  for (let i = 0; i < segs.length; i++) {
+    if (d <= segs[i] || i === segs.length - 1) {
+      const f = segs[i] ? d / segs[i] : 0; const a = pts[i], b = pts[i + 1];
+      return { p: [lerp(a[0], b[0], f), lerp(a[1], b[1], f)], ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90 };
+    }
+    d -= segs[i];
+  }
+}
+
+function avatar(m, size) {
+  return `<div class="av" style="width:${size}px;height:${size}px;border-color:${m.paint}"><div class="fill" style="background:${m.paint};font-size:${size * 0.36}px">${m.id}</div></div>`;
+}
+
+// ===== Static build ==========================================================
+function buildMap() {
+  const svg = $('roads');
+  let s = '<rect width="1200" height="2400" fill="#0C0E12"/>';
+  // Minor street grid, slightly skewed.
+  for (let i = 0; i < 24; i++) { const y = 60 + i * 100 + (i % 3) * 14; s += `<path d="M0 ${y} L1200 ${y - 60}" stroke="#171A20" stroke-width="5"/>`; }
+  for (let i = 0; i < 14; i++) { const x = 40 + i * 90 + (i % 2) * 20; s += `<path d="M${x} 0 L${x + 70} 2400" stroke="#171A20" stroke-width="5"/>`; }
+  // Major roads.
+  const major = [
+    'M560 2400 C 555 1800, 560 1300, 560 1100 S 570 820, 600 700 S 760 520, 830 430 S 1000 260, 1200 120',
+    'M0 1520 C 400 1500, 800 1470, 1200 1440',
+    'M150 2300 C 300 2000, 420 1800, 500 1650 S 700 1100, 880 900',
+    'M0 900 C 300 1000, 700 1150, 1200 1300',
+    'M100 2100 Q 650 1300 1200 760',
+    'M0 600 C 300 620, 500 640, 600 700',
+  ];
+  for (const d of major) s += `<path d="${d}" stroke="#232831" stroke-width="15" fill="none" stroke-linecap="round"/>`;
+  // Cruise route (drawn progressively).
+  const r = ROUTE.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  s += `<path id="routeGlow" d="${r}" stroke="rgba(255,106,19,0.28)" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path id="route" d="${r}" stroke="#FF6A13" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg.innerHTML = s;
+  const labels = [['Lacson St', 590, 1880, -88], ['Burgos Ave', 120, 1480, -2], ['Mandalagan', 900, 820, 0], ['BS Aquino Dr', 120, 930, 18], ['Patag', 1010, 120, 0], ['Silay', 760, 300, 0], ['Araneta St', 260, 2000, -58]];
+  for (const [txt, x, y, rot] of labels) {
+    const d = document.createElement('div'); d.className = 'mlabel'; d.textContent = txt;
+    d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.transform = `rotate(${rot}deg)`; d.style.transformOrigin = '0 0';
+    $('mapInner').appendChild(d);
+  }
+  const len = $('route').getTotalLength(); window.ROUTE_LEN = len;
+  for (const id of ['route', 'routeGlow']) { $(id).style.strokeDasharray = len; }
+}
+
+function buildMarkers() {
+  let h = '';
+  for (const m of CREW) {
+    h += `<div class="marker" id="mk-${m.id}"><div class="inner">
+      <span class="ms heading" style="color:${m.paint}">navigation</span>
+      ${avatar(m, 44)}<div class="ptr" style="border-top-color:${m.paint}"></div>
+      <div class="mtag">${m.id === 'IS' ? 'You' : m.short}</div></div></div>`;
+  }
+  h += `<div class="pin" id="destPin"><div class="inner"><div class="flag"><span class="ms" style="font-size:15px">sports_score</span><span id="pinText">PATAG</span></div><div class="dot"></div></div></div>`;
+  $('markers').innerHTML = h;
+}
+
+function buildRows() {
+  $('gridRows').innerHTML = CREW.map((m) => `<div class="row" id="row-${m.id}">${avatar(m, 42)}
+    <div class="tx"><div class="n">${m.name}</div><div class="p">${m.place}</div></div>
+    <div class="m"><div>${m.dist}</div><div class="d">${m.ago}</div></div></div>`).join('');
+  $('invites').innerHTML = CREW.filter((m) => m.id !== 'IS').map((m) => `<div class="inv" id="inv-${m.id}">${avatar(m, 30)}
+    <div><div class="n">${m.short}</div><div class="c" style="color:${m.paint}">${m.model}</div></div>
+    <div class="ck"><span class="ms">check</span></div></div>`).join('');
+  $('towerRows').innerHTML = CREW.map((m) => `<div class="trow" id="tr-${m.id}"><div class="pos"></div>${avatar(m, 36)}
+    <div><div class="car">${m.model}</div><div class="drv">${m.short === 'You' ? 'Isaiah' : m.short}</div></div>
+    <div class="eta"></div></div>`).join('');
+  const pings = [['local_gas_station', 'Gas stop', C.yellow], ['restaurant', 'Food stop', C.white], ['front_hand', 'Pull over', C.white],
+                 ['groups', 'Regroup', '#FF6A13'], ['speed', 'Slow down', C.yellow], ['wrong_location', 'Off route', '#FF5449'],
+                 ['warning', 'Hazard', '#FF5449'], ['photo_camera', 'Photo op', C.white], ['thumb_up', 'All good', C.green]];
+  $('pings').innerHTML = pings.map(([ic, l, col], i) => `<div class="pg" id="pg-${i}"><span class="ms" style="color:${col}">${ic}</span>${l}</div>`).join('');
+  $('finish').innerHTML = CREW.map((m) => avatar(m, 46)).join('');
+}
+
+// ===== Phone screen per time ================================================
+let mapCam = { x: 600, y: 1300, z: 0.5 };
+function camera(t) {
+  // Overview of the home map, zoom to Ceus on tap, back out; cruise wide view; finish at Patag.
+  const home = { x: 600, y: 1330, z: 0.42 };
+  const ceus = { x: 840, y: 1470, z: 0.8 };
+  const cruise = { x: 760, y: 820, z: 0.34 };
+  const fin = { x: 1040, y: 260, z: 0.9 };
+  const mix = (a, b, x) => ({ x: lerp(a.x, b.x, x), y: lerp(a.y, b.y, x), z: lerp(a.z, b.z, x) });
+  let c = home;
+  c = mix(c, ceus, inout(prog(t, 7.2, 8.2)));
+  c = mix(c, home, inout(prog(t, 9.6, 10.6)));
+  c = mix(c, cruise, inout(prog(t, 19.0, 20.0)));
+  c = mix(c, fin, inout(prog(t, 35.2, 36.4)));
+  return c;
+}
+
+function touch(t, at, x, y, hold = 0) {
+  const tl = t - at;
+  if (tl > -0.12 && tl < 0.45 + hold) {
+    const p = tl < hold ? 0.3 : prog(tl, hold - 0.12, hold + 0.45);
+    $('touch').style.left = x + 'px'; $('touch').style.top = y + 'px';
+    $('touch').style.opacity = 1 - p * 0.9; $('touch').style.transform = `scale(${0.7 + p * 0.7})`;
+    return true;
+  }
+  return false;
+}
+
+function renderPhone(t) {
+  // Map camera
+  const cam = camera(t);
+  const ox = 195 - cam.x * cam.z, oy = 300 - cam.y * cam.z;
+  $('mapInner').style.transform = `translate(${ox}px, ${oy}px) scale(${cam.z})`;
+  const toScreen = (p) => [ox + p[0] * cam.z, oy + p[1] * cam.z];
+
+  const cruising = t >= 20.6;
+  const routeDraw = ease(prog(t, 20.6, 21.8));
+  $('route').style.strokeDashoffset = window.ROUTE_LEN * (1 - routeDraw);
+  $('routeGlow').style.strokeDashoffset = window.ROUTE_LEN * (1 - routeDraw);
+  $('route').style.opacity = cruising || t > 17.6 ? 1 : 0;
+  $('routeGlow').style.opacity = cruising ? 1 : 0;
+
+  // Ghost Mode for you (12.0–14.4)
+  const ghost = t >= 12.0 && t < 14.4;
+  $('shareIcon').textContent = ghost ? 'visibility_off' : 'visibility';
+  $('shareIcon').style.color = ghost ? 'var(--text-muted)' : 'var(--live)';
+  $('shareLbl').textContent = ghost ? 'Ghost Mode' : 'Sharing on';
+  $('shareLbl').style.color = ghost ? 'var(--text-muted)' : 'var(--text)';
+  $('sharePill').style.background = ghost ? 'var(--muted)' : 'var(--surface)';
+
+  // Markers
+  const cruiseT = prog(t, 21.0, 35.6);
+  for (const m of CREW) {
+    const el = $('mk-' + m.id);
+    let p = m.home, ang = 0;
+    // Gentle drift at home
+    const k = m.id.charCodeAt(0) + m.id.charCodeAt(1);
+    p = [p[0] + 14 * Math.sin(t * 0.6 + k), p[1] + 18 * Math.cos(t * 0.5 + k)];
+    // Gather to start, then drive
+    if (t > 19.0) {
+      const [a, b] = PROGRESS[m.id];
+      let x = lerp(a, b, inout(cruiseT));
+      if (m.id === 'RY') x = lerp(a, b, inout(cruiseT)) - 0.04 * prog(t, 25.2, 26.4); // gas stop
+      if (t > 35.4) x = lerp(x, 0.985 + 0.01 * CREW.indexOf(m) * 0, ease(prog(t, 35.4, 36.6)));
+      const r = along(ROUTE, x);
+      const startMix = ease(prog(t, 19.0, 20.6));
+      p = [lerp(p[0], r.p[0], startMix), lerp(p[1], r.p[1], startMix)]; ang = r.ang;
+      if (t > 35.6) { // cluster at destination
+        const i = CREW.indexOf(m); const f = ease(prog(t, 35.6, 36.6));
+        p = [lerp(p[0], DEST[0] - 70 + i * 34, f), lerp(p[1], DEST[1] + 70 + (i % 2) * 26, f)];
+      }
+    }
+    const s = toScreen(p);
+    el.style.transform = `translate(${s[0]}px, ${s[1]}px)`;
+    const heading = el.querySelector('.heading');
+    heading.style.opacity = cruising && t < 35.6 ? 1 : 0;
+    heading.style.transform = `translateX(-50%) rotate(${ang}deg)`;
+    const isGhost = m.id === 'IS' && ghost;
+    el.querySelector('.av').style.opacity = isGhost ? 0.45 : 1;
+    el.querySelector('.mtag').textContent = isGhost ? 'Ghost Mode' : (m.id === 'IS' ? 'You' : m.short);
+    el.style.opacity = t > 29.6 && t < 35.2 ? 0 : 1;
+  }
+  const pin = $('destPin'); const ps = toScreen(DEST);
+  pin.style.transform = `translate(${ps[0]}px, ${ps[1]}px) translateY(${(1 - ease(prog(t, 17.6, 18.0))) * -40}px)`;
+  pin.style.opacity = t > 17.6 && !(t > 29.6 && t < 35.2) ? 1 : 0;
+  const eta0 = Math.max(1, Math.round(lerp(6, 1, cruiseT)));
+  $('pinText').textContent = cruising ? `PATAG · ${eta0} MIN` : 'PATAG';
+  pin.querySelector('.flag').style.opacity = 1 - prog(t, 35.9, 36.2);
+
+  // Top bars
+  set($('topHome'), t < 19.8 ? 1 : 1 - prog(t, 19.8, 20.2));
+  set($('topCruise'), ease(prog(t, 20.2, 20.6)));
+
+  // Home sheet + Grid rows
+  const homeSheet = t < 15.9 ? 1 : 1 - prog(t, 15.9, 16.2);
+  set($('sheetHome'), homeSheet);
+  for (const m of CREW) {
+    const r = $('row-' + m.id);
+    r.style.background = (m.id === 'CE' && t > 6.9 && t < 8.6) ? 'var(--elev)' : 'transparent';
+    if (m.id === 'IS') {
+      r.querySelector('.p').textContent = ghost ? 'Hidden from your circle' : m.place;
+      r.querySelector('.av').style.opacity = ghost ? 0.45 : 1;
+    }
+  }
+  $('sheetHome').querySelector('.s').textContent = ghost ? '4 sharing · 1 ghost' : 'All active';
+  $('sheetHome').querySelector('.s').style.color = ghost ? 'var(--text-muted)' : 'var(--live)';
+
+  // New cruise sheet
+  const newOn = Math.min(ease(prog(t, 16.0, 16.4)), 1 - prog(t, 20.2, 20.5));
+  set($('sheetNew'), newOn, (1 - newOn) * 120);
+  const dest = 'Patag, Silay City';
+  const typed = Math.round(dest.length * prog(t, 16.5, 17.5));
+  $('destText').textContent = dest.slice(0, typed);
+  $('caret').style.opacity = Math.floor(t * 2.5) % 2 ? 1 : 0;
+  ['RI', 'CE', 'RY', 'MA'].forEach((id, i) => {
+    const on = t > 18.0 + i * 0.3;
+    const el = $('inv-' + id); const m = CREW.find((c) => c.id === id);
+    el.style.borderColor = on ? m.paint : 'var(--outline)';
+    const ck = el.querySelector('.ck'); ck.style.background = on ? m.paint : 'transparent'; ck.style.borderColor = on ? m.paint : 'var(--outline)';
+    ck.querySelector('.ms').style.opacity = on ? 1 : 0;
+  });
+  $('rollCta').style.transform = `scale(${t > 19.45 && t < 19.75 ? 0.96 : 1})`;
+
+  // Timing tower
+  const towerOn = Math.min(ease(prog(t, 20.6, 21.0)), 1 - prog(t, 29.4, 29.7));
+  set($('tower'), towerOn, (1 - towerOn) * 120);
+  const etas = { IS: lerp(6, 1, cruiseT), RI: lerp(9, 3, cruiseT), CE: lerp(12, 4, cruiseT), MA: lerp(15, 6, cruiseT), RY: lerp(17, 9, cruiseT) + 3 * prog(t, 25.2, 26.4) };
+  // Ceus overtakes Richard around 26.5s
+  if (t > 26.2) { const f = inout(prog(t, 26.2, 27.4)); etas.CE = lerp(etas.CE, etas.RI - 0.6, f); }
+  const order = CREW.slice().sort((a, b) => etas[a.id] - etas[b.id]).map((m) => m.id);
+  CREW.forEach((m) => {
+    const row = $('tr-' + m.id);
+    const pos = order.indexOf(m.id);
+    const prev = row.dataset.y ? Number(row.dataset.y) : 52 + pos * 50;
+    const target = 52 + pos * 50;
+    const y = prev + (target - prev) * 0.25;   // smooth reorder
+    row.dataset.y = y;
+    row.style.top = y + 'px';
+    row.querySelector('.pos').textContent = 'P' + (pos + 1);
+    row.querySelector('.pos').style.color = pos === 0 ? 'var(--orange)' : 'var(--text)';
+    const gas = m.id === 'RY' && t > 25.0;
+    row.querySelector('.eta').innerHTML = (gas ? '<span class="status"><span class="ms">local_gas_station</span>GAS STOP</span>' : '') +
+      `<span style="margin-left:8px">${Math.max(1, Math.round(etas[m.id]))} min</span>`;
+    row.querySelector('.eta').style.display = 'flex'; row.querySelector('.eta').style.alignItems = 'center';
+  });
+
+  // Radio
+  const radioOn = Math.min(ease(prog(t, 29.6, 30.0)), 1 - prog(t, 35.0, 35.3));
+  $('radio').style.opacity = radioOn; $('radio').style.display = radioOn <= 0.001 ? 'none' : '';
+  $('radio').style.transform = `translateX(${(1 - radioOn) * 60}px)`;
+  const meTalking = t > 33.4 && t < 34.8;
+  const talker = meTalking ? CREW[0] : CREW[1];
+  $('talk').style.borderColor = talker.paint;
+  $('talk').style.background = meTalking ? 'rgba(77,163,255,0.08)' : 'rgba(183,140,255,0.08)';
+  let bars = '';
+  for (let i = 0; i < 9; i++) { const h = 10 + 26 * Math.abs(Math.sin(t * 9 + i * 1.7)) * (0.5 + 0.5 * Math.sin(t * 3 + i)); bars += `<i style="height:${h}px;background:${talker.paint}"></i>`; }
+  $('talk').innerHTML = `${avatar(talker, 58)}<div><div class="k" style="color:${talker.paint}">Now talking</div>
+    <div class="n">${meTalking ? 'You' : 'Richard'}</div><div class="c">${talker.car}</div></div><div class="wave">${bars}</div>`;
+  const logs = [];
+  if (t > 31.6) logs.push(['IS', 'You: Regroup at the Shell', 'now']);
+  logs.push(['RY', 'Ryan: Gas stop at Shell', t > 31.6 ? '3m' : '2m']);
+  logs.push(['CE', 'Ceus: Past the airport, climbing', t > 31.6 ? '6m' : '5m']);
+  $('logRows').innerHTML = logs.slice(0, 2).map(([id, txt, tm]) => { const m = CREW.find((c) => c.id === id);
+    return `<div class="lrow">${avatar(m, 24)}<span>${txt}</span><span class="tm">${tm}</span></div>`; }).join('');
+  $('pg-3').style.borderColor = t > 31.3 && t < 32.4 ? 'var(--orange)' : 'var(--outline)';
+  $('pg-3').style.background = t > 31.3 && t < 32.4 ? 'rgba(255,106,19,0.12)' : 'var(--surface)';
+  $('ptt').style.transform = `scale(${meTalking ? 1.08 : 1})`;
+  $('ptt').style.boxShadow = meTalking ? '0 0 0 10px rgba(255,106,19,0.25), 0 0 40px rgba(255,106,19,0.6)' : 'none';
+  $('ptt').lastChild.textContent = meTalking ? "YOU'RE LIVE" : 'HOLD TO TALK';
+
+  // Run complete
+  const doneOn = ease(prog(t, 36.4, 36.9));
+  set($('done'), doneOn, (1 - doneOn) * 120);
+  $('banner').style.opacity = ease(prog(t, 36.2, 36.6));
+  $('banner').style.transform = `translateX(-50%) scale(${0.9 + 0.1 * ease(prog(t, 36.2, 36.6))})`;
+
+  // Touches (screen coordinates)
+  $('touch').style.opacity = 0;
+  touch(t, 6.95, 195, 0 + rowY('CE')) ||
+  touch(t, 11.95, 320, 69) ||
+  touch(t, 14.35, 320, 69) ||
+  touch(t, 15.75, 195, 790) ||
+  touch(t, 19.55, 195, 790) ||
+  touch(t, 29.5, 300, 800) ||
+  touch(t, 31.25, 195, 0 + pingY(3)) ||
+  touch(t, 33.4, 195, 760, 1.4);
+}
+function rowY(id) { const r = $('row-' + id); const s = $('screen').getBoundingClientRect(); const b = r.getBoundingClientRect(); return (b.top - s.top) / 1.035 + 27; }
+function pingY(i) { const r = $('pg-' + i); const s = $('screen').getBoundingClientRect(); const b = r.getBoundingClientRect(); return (b.top - s.top) / 1.035 + 32; }
+
+// ===== Whole frame ==========================================================
+window.renderAt = async function (t) {
+  $('glow').style.setProperty('--gx', (28 + 6 * Math.sin(t / 6)) + '%');
+  $('glow').style.setProperty('--gy', (42 + 5 * Math.cos(t / 7)) + '%');
+  $('road').style.setProperty('--dash', (-t * 170) + 'px');
+
+  // Brand: intro (0–3.6) and outro
+  const inOutro = t >= OUTRO;
+  const bt = inOutro ? t - OUTRO : t;
+  const brandOn = inOutro ? ease(prog(t, OUTRO, OUTRO + 0.6)) : 1 - ease(prog(t, 3.0, 3.6));
+  $('brand').style.opacity = brandOn; $('brand').style.display = brandOn <= 0.001 ? 'none' : 'flex';
+  $('mark').style.transform = `scale(${0.85 + 0.15 * ease(prog(bt, 0, 0.8))})`;
+  ['c1', 'c2', 'c3'].forEach((id, i) => { const p = ease(prog(bt, 0.3 + i * 0.15, 0.6 + i * 0.15)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 8}px)`; });
+  const wp = ease(prog(bt, 0.5, 1.2));
+  $('word').style.opacity = wp; $('word').style.transform = `translateY(${(1 - wp) * 30}px)`;
+  $('cut').style.transform = `scaleX(${ease(prog(bt, 1.0, 1.7))})`;
+  $('tag').style.opacity = ease(prog(bt, 1.4, 2.0));
+  $('chips').style.opacity = inOutro ? ease(prog(bt, 1.7, 2.4)) : 0;
+  $('chips').style.transform = `translateY(${inOutro ? (1 - ease(prog(bt, 1.7, 2.4))) * 20 : 0}px)`;
+  $('foot').style.opacity = inOutro ? ease(prog(bt, 2.4, 3.1)) : 0;
+
+  // Phone in/out
+  const phoneOn = Math.min(ease(prog(t, 3.6, 4.3)), 1 - ease(prog(t, OUTRO - 0.5, OUTRO)));
+  $('phoneWrap').style.opacity = phoneOn; $('phoneWrap').style.display = phoneOn <= 0.001 ? 'none' : '';
+  $('phoneWrap').style.transform = `translateY(${(1 - phoneOn) * 70}px)`;
+  if (phoneOn > 0.001) renderPhone(t);
+
+  // Chapter copy
+  const ch = CH.find((c) => t >= c.start && t < c.end);
+  if (ch) {
+    const show = between(t, ch.start, ch.end, 0.4);
+    if ($('copy').dataset.id !== ch.id) {
+      $('eyebrow').textContent = ch.eyebrow; $('headline').innerHTML = ch.head; $('sub').textContent = ch.sub;
+      $('counter').textContent = ch.eyebrow.slice(0, 2) + ' / 06'; $('copy').dataset.id = ch.id;
+    }
+    $('copy').style.opacity = show; $('copy').style.transform = `translateX(${(1 - show) * -40}px)`;
+    $('counter').style.opacity = show;
+    $('bar').style.transform = `scaleX(${ease(prog(t, ch.start + 0.2, ch.start + 0.8))})`;
+  } else { $('copy').style.opacity = 0; $('counter').style.opacity = 0; }
+};
+
+buildMap(); buildMarkers(); buildRows();
+window.ready = (async () => {
+  await document.fonts.load("20px MS", "visibility"); await document.fonts.ready;
+  // Prime the smooth tower reorder so rows start in place.
+  for (let t = 0; t < 1; t += 0.5) await window.renderAt(t);
+  await window.renderAt(0);
+  return true;
+})();
+</script>
+</body>
+</html>

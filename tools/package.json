@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "livekit-server-sdk": "^2.20.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
   }
 }

@@ -21,3 +21,9 @@ tools/bin/
 docs/m0-data/
 
 .DS_Store
+
+# Demo render scratch (raw footage, frames, stills)
+tools/demo/frames/
+tools/demo/footage.mp4
+tools/demo/still-*.png
+
