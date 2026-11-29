@@ -34,12 +34,23 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/* Screen-to-screen motion. Pushes slide in from the right with the old screen easing
+          back behind them; swaps between two full-map screens (plan → live → recap) fade
+          instead, so the map never whips sideways; the emergency screen rises up. */}
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
-        }}
-      />
+          animation: 'ios_from_right',
+          gestureEnabled: true,
+        }}>
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="run/new" />
+        <Stack.Screen name="run/active" options={{ animation: 'fade' }} />
+        <Stack.Screen name="run/complete" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="sos" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="spike" />
+      </Stack>
     </>
   );
 }
