@@ -118,7 +118,7 @@ function ActiveRunView() {
         initialCenter={here ?? run.destination}
         initialZoom={13}
         route={run.route?.points}
-        attributionBottomInset={300}>
+        attributionBottomInset={300 + spacing.md + touchTarget + spacing.sm}>
         <MapPin id="dest" at={run.destination}>
           <DestinationPin label={`${run.destination.name.toUpperCase()} · ${formatEta(eta).toUpperCase()}`} />
         </MapPin>
@@ -148,8 +148,12 @@ function ActiveRunView() {
             <View style={styles.liveDot} />
             <Text style={[styles.pillLabel, { color: colors.statusLive }]}>Live</Text>
           </View>
-          <SosButton />
         </View>
+      </View>
+
+      {/* SOS pill: bottom-left, just above the Timing Tower */}
+      <View style={[styles.sosSlot, { bottom: 300 + spacing.md }]} pointerEvents="box-none">
+        <SosButton />
       </View>
 
       <Pressable
@@ -234,6 +238,7 @@ const useStyles = makeStyles((colors) => ({
   pillLabel: { ...type.label },
   liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.statusLive },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sosSlot: { position: 'absolute', left: spacing.md },
   roundBtn: {
     position: 'absolute',
     right: spacing.md,

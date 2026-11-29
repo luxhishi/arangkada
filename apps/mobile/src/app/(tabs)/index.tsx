@@ -75,7 +75,8 @@ export default function CircleHome() {
         ref={map}
         initialCenter={position ?? MANILA}
         initialZoom={position ? 15 : 11}
-        attributionBottomInset={sheetHeight + spacing.sm}>
+        // The map credit (OpenStreetMap) sits just above the SOS pill so neither hides the other.
+        attributionBottomInset={sheetHeight + spacing.md + touchTarget + spacing.sm}>
         {position ? (
           <MapPin id="me" at={position}>
             <MemberMarker
@@ -115,9 +116,13 @@ export default function CircleHome() {
         </Pressable>
       </View>
 
-      {/* Map controls: SOS, M0 test tools (dev only) and recenter */}
-      <View style={[styles.mapControls, { bottom: sheetHeight + spacing.md }]} pointerEvents="box-none">
+      {/* SOS pill: bottom-left, just above The Grid */}
+      <View style={[styles.sosSlot, { bottom: sheetHeight + spacing.md }]} pointerEvents="box-none">
         <SosButton />
+      </View>
+
+      {/* Map controls: M0 test tools (dev only) and recenter */}
+      <View style={[styles.mapControls, { bottom: sheetHeight + spacing.md }]} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open M0 test tools"
@@ -222,6 +227,7 @@ const useStyles = makeStyles((colors) => ({
   circleName: { ...type.headline, color: colors.text },
   pillLabel: { ...type.label, color: colors.text },
   mapControls: { position: 'absolute', right: spacing.md, gap: spacing.sm },
+  sosSlot: { position: 'absolute', left: spacing.md },
   roundButton: {
     width: touchTarget,
     height: touchTarget,
