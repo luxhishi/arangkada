@@ -38,19 +38,31 @@ export default function NewRun() {
   const [routeError, setRouteError] = useState<string | null>(null);
   const [routing, setRouting] = useState(false);
 
-  // Search as you type (debounced).
+  // Search as you type (debounced). `resultsFor` is the query the current results belong to,
+  // so stale results and "No places found" never show for text you've since changed.
+  const [resultsFor, setResultsFor] = useState('');
   useEffect(() => {
-    if (query.trim().length < 3) return;
-    let cancelled = false;
+    const q = query.trim();
+    if (q.length < 3) return;
+    const ac = new AbortController();
     const t = setTimeout(() => {
       setSearching(true);
-      searchPlaces(query, position)
-        .then((r) => !cancelled && setResults(r))
-        .catch(() => !cancelled && setResults([]))
-        .finally(() => !cancelled && setSearching(false));
-    }, 500);
+      searchPlaces(q, position, ac.signal)
+        .then((r) => {
+          setResults(r);
+          setResultsFor(q);
+        })
+        .catch(() => {
+          if (ac.signal.aborted) return;
+          setResults([]);
+          setResultsFor(q);
+        })
+        .finally(() => {
+          if (!ac.signal.aborted) setSearching(false);
+        });
+    }, 350);
     return () => {
-      cancelled = true;
+      ac.abort();
       clearTimeout(t);
     };
     // Position only biases the order; don't re-search every time it moves.
@@ -117,7 +129,9 @@ export default function NewRun() {
     router.replace('/run/active');
   };
 
-  const showResults = query.trim().length >= 3;
+  const typed = query.trim();
+  const showResults = typed.length >= 3;
+  const current = resultsFor === typed; // results belong to what's in the box now
   const first = firstNameOf(profile.displayName);
 
   return (
@@ -181,10 +195,11 @@ export default function NewRun() {
         </View>
         {showResults ? (
           <View style={styles.results}>
-            {results.length === 0 && !searching ? (
+            {!current ? <Text style={styles.muted}>Searching…</Text> : null}
+            {current && results.length === 0 ? (
               <Text style={styles.muted}>No places found. Try another name, or long-press the map.</Text>
             ) : null}
-            {results.map((r, i) => (
+            {(current ? results : []).map((r, i) => (
               <Pressable
                 key={`${r.lat},${r.lng},${i}`}
                 accessibilityRole="button"

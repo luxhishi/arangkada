@@ -1,3 +1,5 @@
+import { fetchJson } from '@/services/http';
+
 import type { DirectionsService, LatLng, Route } from './DirectionsService';
 
 // The public OSRM demo server: free, no key, meant for development and light use only.
@@ -13,9 +15,7 @@ type OsrmResponse = {
 export class OsrmDirectionsService implements DirectionsService {
   async route(from: LatLng, to: LatLng, signal?: AbortSignal): Promise<Route> {
     const url = `${BASE}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
-    const res = await fetch(url, { signal });
-    if (!res.ok) throw new Error(`Routing failed (${res.status})`);
-    const body = (await res.json()) as OsrmResponse;
+    const body = await fetchJson<OsrmResponse>(url, signal);
     const r = body.routes?.[0];
     if (body.code !== 'Ok' || !r) throw new Error(body.message ?? 'No route found');
     return {
