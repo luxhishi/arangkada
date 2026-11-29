@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { DestinationPin } from '@/components/DestinationPin';
 import { Icon } from '@/components/Icon';
+import { SosButton } from '@/components/SosButton';
 import { MemberMarker } from '@/components/MemberMarker';
 import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { useMyPosition } from '@/features/location/useMyPosition';
@@ -142,9 +143,12 @@ function ActiveRunView() {
             {run.name}
           </Text>
         </View>
-        <View style={styles.pill}>
-          <View style={styles.liveDot} />
-          <Text style={[styles.pillLabel, { color: colors.statusLive }]}>Live</Text>
+        <View style={styles.topRight}>
+          <View style={styles.pill}>
+            <View style={styles.liveDot} />
+            <Text style={[styles.pillLabel, { color: colors.statusLive }]}>Live</Text>
+          </View>
+          <SosButton />
         </View>
       </View>
 
@@ -229,6 +233,7 @@ const useStyles = makeStyles((colors) => ({
   pillName: { ...type.headline, color: colors.text, flexShrink: 1 },
   pillLabel: { ...type.label },
   liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.statusLive },
+  topRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   roundBtn: {
     position: 'absolute',
     right: spacing.md,

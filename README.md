@@ -96,6 +96,21 @@ A cruise ends on its own **when every car is within about 150 m of the destinati
 
 When it ends you get a **Run complete** screen: all cars in, distance, time, stops and the finishers. Location sharing then **drops back to normal circle mode**.
 
+### 7. Emergency (SOS)
+
+A red **SOS** button sits on the map and in the top bar during a run.
+
+1. **Hold it until your phone buzzes** (3 seconds), then let go.
+2. You get **5 seconds to cancel**, so a pocket or mount tap never sends anything.
+3. Then:
+   - Your SMS app opens with a message to your **emergency contacts** (up to 3, set in Garage): *"SOS from Isaiah: I need help"*, a map link to your exact location, the nearest street and the time. You tap Send.
+   - **Call 911** in one tap.
+   - **Share location** to any app (Messenger, Viber…).
+   - **I'm OK** cancels it and offers to text your contacts that you're fine.
+4. **Your crew is alerted too** once circles exist: an urgent push to everyone in your circle with your location. (Not switched on yet; see Project status.)
+
+Emergency contacts are kept on your phone only.
+
 ---
 
 ## Location: when, how often, and what's kept
@@ -158,6 +173,7 @@ Arangkada is being built **Android first**, one screen at a time. iOS comes late
 | Circles and invite links | Planned |
 | Cruises: start, route, live ETA, Timing Tower, Open in Maps, auto-end on arrival, Run complete | **Built for solo runs** (crew joins once circles exist) |
 | Team radio and quick pings | Planned |
+| Emergency SOS: hold-to-send, cancel window, text emergency contacts with location, call 911, share | **Built** (crew push switches on with circles and the backend) |
 | Run complete, polish, Play Store internal testing | Planned |
 
 Not in the first version: iOS builds, convoy gap tracking, detailed run stats, voting, streaks, steering-wheel button mapping, long chat history and per-model 3D cars.

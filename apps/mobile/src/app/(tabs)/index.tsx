@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GridRow } from '@/components/GridRow';
 import { Icon } from '@/components/Icon';
+import { SosButton } from '@/components/SosButton';
 import { MemberMarker } from '@/components/MemberMarker';
 import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { useMyPosition } from '@/features/location/useMyPosition';
@@ -114,8 +115,9 @@ export default function CircleHome() {
         </Pressable>
       </View>
 
-      {/* Map controls: M0 test tools (dev only) and recenter */}
+      {/* Map controls: SOS, M0 test tools (dev only) and recenter */}
       <View style={[styles.mapControls, { bottom: sheetHeight + spacing.md }]} pointerEvents="box-none">
+        <SosButton />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open M0 test tools"

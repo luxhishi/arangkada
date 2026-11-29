@@ -18,6 +18,7 @@ import {
 } from '@/features/profile/profileStore';
 import type { PaintColor } from '@/theme/paint';
 import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { isValidPhone, MAX_CONTACTS, useSos } from '@/features/sos/sosStore';
 import { makeStyles, useAppearance, useTheme, type Appearance } from '@/theme/theme';
 import { fonts, type } from '@/theme/typography';
 
@@ -250,11 +251,94 @@ function GarageForm() {
       </Pressable>
       {!name ? <Text style={styles.hint}>Add your name to save.</Text> : null}
 
+      <EmergencyContactsCard />
+
       <AppearanceCard />
     </ScrollView>
   );
 }
 
+/** Up to 3 people who get your SOS text. Saved on the phone straight away. */
+function EmergencyContactsCard() {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const contacts = useSos((s) => s.contacts);
+  const addContact = useSos((s) => s.addContact);
+  const removeContact = useSos((s) => s.removeContact);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const full = contacts.length >= MAX_CONTACTS;
+  const canAdd = name.trim().length > 0 && isValidPhone(phone) && !full;
+
+  const add = () => {
+    if (!canAdd) return;
+    addContact(name, phone);
+    setName('');
+    setPhone('');
+  };
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Emergency contacts</Text>
+      <Text style={styles.muted}>
+        {'When you send an SOS, they get a text with your location. Kept on this phone only.'}
+      </Text>
+      {contacts.map((c) => (
+        <View key={c.id} style={styles.contactRow}>
+          <Icon name="contact_phone" size={22} color={colors.statusDanger} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.contactName} numberOfLines={1}>
+              {c.name}
+            </Text>
+            <Text style={styles.muted}>{c.phone}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${c.name}`}
+            onPress={() => removeContact(c.id)}
+            hitSlop={12}>
+            <Icon name="delete" size={22} color={colors.textMuted} />
+          </Pressable>
+        </View>
+      ))}
+      {full ? (
+        <Text style={styles.muted}>{`That's the maximum of ${MAX_CONTACTS}.`}</Text>
+      ) : (
+        <>
+          <View style={styles.twoCol}>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder="Name"
+              placeholderTextColor={colors.textMuted}
+              autoCapitalize="words"
+              maxLength={30}
+              style={[styles.input, { flex: 1 }]}
+            />
+            <TextInput
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="Mobile number"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="phone-pad"
+              maxLength={18}
+              style={[styles.input, { flex: 1.3 }]}
+            />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canAdd }}
+            disabled={!canAdd}
+            onPress={add}
+            style={[styles.secondary, !canAdd && { opacity: 0.5 }]}>
+            <Icon name="person_add" size={20} color={colors.statusDanger} />
+            <Text style={styles.secondaryText}>Add contact</Text>
+          </Pressable>
+        </>
+      )}
+    </View>
+  );
+}
 const APPEARANCES: { id: Appearance; label: string; icon: 'brightness_auto' | 'light_mode' | 'dark_mode' }[] =
   [
     { id: 'system', label: 'System', icon: 'brightness_auto' },
@@ -399,6 +483,8 @@ const useStyles = makeStyles((colors) => ({
   ctaText: { ...type.headline, color: colors.onPrimary },
   hint: { ...type.label, color: colors.textMuted, textAlign: 'center' },
   muted: { ...type.body, color: colors.textMuted },
+  contactRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touchTarget },
+  contactName: { ...type.body, fontFamily: fonts.bodyStrong, color: colors.text },
   segments: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   segment: {
     flex: 1,
