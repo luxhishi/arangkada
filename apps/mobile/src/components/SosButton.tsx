@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { useState } from 'react';
+import { Animated, Pressable, Text, Vibration } from 'react-native';
 
 import { radii, spacing, touchTarget } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme/theme';
@@ -7,24 +8,40 @@ import { type } from '@/theme/typography';
 
 import { Icon } from './Icon';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 /**
  * Floating SOS pill (lifebuoy + "SOS"), Life360-style. Sits over the map just above
  * the bottom sheet; opens the emergency screen, where the hold-to-send happens.
+ * Press feedback: a light haptic tick and a springy squeeze.
  */
 export function SosButton() {
   const styles = useStyles();
   const { colors } = useTheme();
+  const [scale] = useState(() => new Animated.Value(1));
+
+  const pressIn = () => {
+    Vibration.vibrate(12);
+    Animated.spring(scale, { toValue: 0.92, speed: 40, bounciness: 0, useNativeDriver: true }).start();
+  };
+
+  const pressOut = () => {
+    Animated.spring(scale, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: true }).start();
+  };
+
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel="Emergency SOS"
       accessibilityHint="Opens the emergency screen"
+      onPressIn={pressIn}
+      onPressOut={pressOut}
       onPress={() => router.push('/sos')}
       android_ripple={{ color: colors.surfaceMuted, borderless: false }}
-      style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
+      style={[styles.pill, { transform: [{ scale }] }]}>
       <Icon name="support" size={22} color={colors.statusDanger} />
       <Text style={styles.label}>SOS</Text>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -48,6 +65,5 @@ const useStyles = makeStyles((colors) => ({
     elevation: 4,
     overflow: 'hidden',
   },
-  pressed: { backgroundColor: colors.surfaceElevated },
   label: { ...type.headline, fontSize: 17, lineHeight: 20, color: colors.text },
 }));
