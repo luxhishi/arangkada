@@ -98,18 +98,14 @@ When it ends you get a **Run complete** screen: all cars in, distance, time, sto
 
 ### 7. Emergency (SOS)
 
-A red **SOS** button sits on the map and in the top bar during a run.
+A red **SOS** button sits on the map and in the top bar during a run. It alerts **your circle, and only your circle**: no emergency services, no outside contacts.
 
 1. **Hold it until your phone buzzes** (3 seconds), then let go.
 2. You get **5 seconds to cancel**, so a pocket or mount tap never sends anything.
-3. Then:
-   - Your SMS app opens with a message to your **emergency contacts** (up to 3, set in Garage): *"SOS from Isaiah: I need help"*, a map link to your exact location, the nearest street and the time. You tap Send.
-   - **Call 911** in one tap.
-   - **Share location** to any app (Messenger, Viber…).
-   - **I'm OK** cancels it and offers to text your contacts that you're fine.
-4. **Your crew is alerted too** once circles exist: an urgent push to everyone in your circle with your location. (Not switched on yet; see Project status.)
+3. Everyone in your circle gets an **urgent alert with your live location**.
+4. When you're safe, tap **I'm OK** to call it off.
 
-Emergency contacts are kept on your phone only.
+The SOS screen always says who it will reach. Until circles exist (see Project status), it tells you that nobody would be alerted yet.
 
 ---
 
@@ -173,7 +169,7 @@ Arangkada is being built **Android first**, one screen at a time. iOS comes late
 | Circles and invite links | Planned |
 | Cruises: start, route, live ETA, Timing Tower, Open in Maps, auto-end on arrival, Run complete | **Built for solo runs** (crew joins once circles exist) |
 | Team radio and quick pings | Planned |
-| Emergency SOS: hold-to-send, cancel window, text emergency contacts with location, call 911, share | **Built** (crew push switches on with circles and the backend) |
+| Emergency SOS to your circle: hold-to-send, cancel window, live location | **Screen built**; alerts start once circles and the backend exist |
 | Run complete, polish, Play Store internal testing | Planned |
 
 Not in the first version: iOS builds, convoy gap tracking, detailed run stats, voting, streaks, steering-wheel button mapping, long chat history and per-model 3D cars.
