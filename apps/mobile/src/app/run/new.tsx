@@ -1,7 +1,7 @@
 // Start a cruise (design/stitch/4_start_a_cruise). Solo until circles exist: you're the whole grid.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -15,7 +15,8 @@ import { formatEta, formatKm } from '@/features/run/runLogic';
 import { useRun, type Destination } from '@/features/run/runStore';
 import { labelFor, searchPlaces, type PlaceResult } from '@/features/run/searchPlaces';
 import { directionsService, type Route } from '@/services/directions';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { fonts, type } from '@/theme/typography';
 
 const MANILA = { lat: 14.5995, lng: 120.9842 };
@@ -23,6 +24,8 @@ const MANILA = { lat: 14.5995, lng: 120.9842 };
 const FRAME = { top: 240, right: 60, bottom: 330, left: 60 };
 
 export default function NewRun() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const map = useRef<RideMapHandle>(null);
   const { position } = useMyPosition();
@@ -309,7 +312,7 @@ export default function NewRun() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: spacing.md, gap: spacing.sm },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -409,4 +412,4 @@ const styles = StyleSheet.create({
   },
   ctaOff: { backgroundColor: colors.surfaceMuted },
   ctaText: { ...type.headline, color: colors.onPrimary },
-});
+}));

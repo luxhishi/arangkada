@@ -1,7 +1,7 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { BodyStyle } from '@/features/profile/profileStore';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 // Side profiles, facing left, in a 120 x 52 box. Generic on purpose (brief §2.7).
 const BODY: Record<BodyStyle, { body: string; window: string; wheels: [number, number] }> = {
@@ -40,6 +40,7 @@ const BODY: Record<BodyStyle, { body: string; window: string; wheels: [number, n
 type Props = { style: BodyStyle; color: string; width?: number; dimmed?: boolean };
 
 export function CarSilhouette({ style, color, width = 96, dimmed = false }: Props) {
+  const { colors } = useTheme();
   const b = BODY[style];
   return (
     <Svg width={width} height={(width * 52) / 120} viewBox="0 0 120 52" opacity={dimmed ? 0.45 : 1}>

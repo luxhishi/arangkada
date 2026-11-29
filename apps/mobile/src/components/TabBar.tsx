@@ -1,9 +1,10 @@
 import type { AndroidSymbol } from 'expo-symbols';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 import { Icon } from './Icon';
@@ -18,6 +19,8 @@ export const TAB_ITEMS: Record<string, { label: string; icon: AndroidSymbol }> =
 
 /** Life360-style bottom bar: icon over label, the current page in safety orange. */
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
@@ -25,7 +28,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
         const item = TAB_ITEMS[route.name];
         if (!item) return null;
         const focused = state.index === index;
-        const color = focused ? colors.primary : colors.textMuted;
+        const color = focused ? colors.primaryText : colors.textMuted;
         const onPress = () => {
           if (!focused) navigateToTab(route.key);
         };
@@ -48,7 +51,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -66,4 +69,4 @@ const styles = StyleSheet.create({
   indicator: { position: 'absolute', top: 0, width: 32, height: 3, borderRadius: 2 },
   indicatorOn: { backgroundColor: colors.primary },
   label: { ...type.label },
-});
+}));

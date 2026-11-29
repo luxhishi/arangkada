@@ -1,8 +1,9 @@
 import type { AndroidSymbol } from 'expo-symbols';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 import { Icon } from './Icon';
@@ -19,6 +20,8 @@ type Props = {
 
 /** A full tab page with a title and a centred "nothing here yet" panel. */
 export function EmptyState({ eyebrow, title, icon, heading, body, children }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.md }]}>
@@ -36,9 +39,9 @@ export function EmptyState({ eyebrow, title, icon, heading, body, children }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.md },
-  eyebrow: { ...type.label, color: colors.primary },
+  eyebrow: { ...type.label, color: colors.primaryText },
   title: { ...type.display, color: colors.text, marginTop: spacing.xs },
   center: {
     flex: 1,
@@ -59,4 +62,4 @@ const styles = StyleSheet.create({
   },
   heading: { ...type.headline, color: colors.text, textAlign: 'center' },
   body: { ...type.body, color: colors.textMuted, textAlign: 'center', maxWidth: 320 },
-});
+}));

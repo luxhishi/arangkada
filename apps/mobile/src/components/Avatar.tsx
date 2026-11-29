@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { paintColors, type PaintColor } from '@/theme/paint';
-import { colors } from '@/theme/tokens';
+import type { PaintColor } from '@/theme/paint';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { fonts } from '@/theme/typography';
 
 type Props = {
@@ -15,7 +15,9 @@ type Props = {
 
 /** Circular photo inside a 2 dp ring in the car's paint color; initials on the paint color as fallback. */
 export function Avatar({ initials, paint, photoUrl, size = 40, dimmed = false }: Props) {
-  const ring = paintColors[paint];
+  const styles = useStyles();
+  const { paint: paints } = useTheme();
+  const ring = paints[paint];
   return (
     <View
       style={[
@@ -39,7 +41,7 @@ export function Avatar({ initials, paint, photoUrl, size = 40, dimmed = false }:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   ring: {
     borderWidth: 2,
     padding: 1,
@@ -49,4 +51,4 @@ const styles = StyleSheet.create({
   },
   fallback: { alignItems: 'center', justifyContent: 'center' },
   initials: { color: colors.onPrimary, fontFamily: fonts.display },
-});
+}));

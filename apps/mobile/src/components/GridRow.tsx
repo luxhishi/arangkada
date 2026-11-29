@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { PaintColor } from '@/theme/paint';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 import { Avatar } from './Avatar';
@@ -32,6 +33,8 @@ export function GridRow({
   dimmed,
   onPress,
 }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,7 +61,7 @@ export function GridRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -76,4 +79,4 @@ const styles = StyleSheet.create({
   meta: { alignItems: 'flex-end' },
   metaStrong: { ...type.label, color: colors.text, fontVariant: ['tabular-nums'] },
   metaMuted: { ...type.label, color: colors.textMuted, fontVariant: ['tabular-nums'] },
-});
+}));

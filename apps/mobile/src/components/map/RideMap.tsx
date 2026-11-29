@@ -13,10 +13,7 @@ import {
 import { forwardRef, useImperativeHandle, useMemo, useRef, type ReactElement, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme/tokens';
-
-/** Free dark vector tiles, no account or key (OpenStreetMap data via OpenFreeMap). */
-export const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+import { useTheme } from '@/theme/theme';
 
 export type LatLng = { lat: number; lng: number };
 export type Padding = { top: number; right: number; bottom: number; left: number };
@@ -49,6 +46,8 @@ export const RideMap = forwardRef<RideMapHandle, Props>(function RideMap(
   { initialCenter, initialZoom = 12, attributionBottomInset = 8, route, onLongPress, children },
   ref,
 ) {
+  // Dark or light OpenFreeMap tiles, following the app's appearance.
+  const { colors, mapStyle } = useTheme();
   const camera = useRef<CameraRef>(null);
   const loaded = useRef(false);
   // A move asked for before the map finished loading would be lost; replay it on load.
@@ -107,7 +106,7 @@ export const RideMap = forwardRef<RideMapHandle, Props>(function RideMap(
   return (
     <Map
       style={StyleSheet.absoluteFill}
-      mapStyle={DARK_STYLE_URL}
+      mapStyle={mapStyle}
       logo={false}
       compass={false}
       attribution

@@ -1,7 +1,7 @@
 // Run complete (design/stitch/7_cruise_ended), solo for now.
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -11,7 +11,8 @@ import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { initialsOf, useProfile } from '@/features/profile/profileStore';
 import { formatDuration, formatKm } from '@/features/run/runLogic';
 import { useRun } from '@/features/run/runStore';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 const HEADLINE = {
@@ -21,6 +22,7 @@ const HEADLINE = {
 } as const;
 
 export default function RunComplete() {
+  const styles = useStyles();
   const last = useRun((s) => s.last);
   const hydrated = useRun((s) => s.hydrated);
   if (!hydrated) return <View style={styles.screen} />;
@@ -29,6 +31,8 @@ export default function RunComplete() {
 }
 
 function RunCompleteView() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const map = useRef<RideMapHandle>(null);
   const run = useRun((s) => s.last)!;
@@ -107,6 +111,7 @@ function avgSpeed(meters: number, ms: number): string {
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue}>{value}</Text>
@@ -115,7 +120,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   banner: {
     position: 'absolute',
@@ -163,4 +168,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   ctaText: { ...type.headline, color: colors.text },
-});
+}));

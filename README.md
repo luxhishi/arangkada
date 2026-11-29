@@ -27,7 +27,7 @@ The app has four tabs along the bottom:
 | **Map** | Your crew on a live map, with The Grid listing where everyone is |
 | **Cruise** | Start a cruise (solo for now), then follow it live on the Timing Tower |
 | **Radio** | Team radio and quick pings while a cruise is running |
-| **Garage** | Your photo, name and car |
+| **Garage** | Your photo, name and car, plus light or dark appearance |
 
 ### 1. You and your car
 
@@ -135,7 +135,7 @@ These are the design references (Stitch exports in [`design/stitch/`](design/sti
 
 A dark, motorsport timing-tower style made for night runs and a phone in a car mount.
 
-- **Dark everywhere**, including the Android status and navigation bars.
+- **Dark by design, with a light mode.** Pick System, Light or Dark in the Garage tab; *System* follows your phone. Both themes cover the whole app, the status bar and the map.
 - **Safety orange is reserved** for the things that matter: the main action on each screen, the destination pin, the route line and the talk button.
 - **Five paint colors** tell the cars apart at a glance.
 - **Barlow Condensed**, bold and uppercase, for names, positions and labels, the way a timing screen reads. **Barlow** for everything else.
@@ -153,7 +153,7 @@ Arangkada is being built **Android first**, one screen at a time. iOS comes late
 | Background location and locked-screen radio (risk spike) | Built; real-phone testing in progress |
 | Bottom tabs: Map, Cruise, Radio, Garage | **Built** (Cruise and Radio show placeholders for now) |
 | Circle home: live map, The Grid, place names, tap to locate, Ghost Mode toggle | **Built** (single user, no circles yet) |
-| Garage: photo, name, car, paint, live map preview | **Built** (saved on the phone for now) |
+| Garage: photo, name, car, paint, live map preview, light / dark appearance | **Built** (saved on the phone for now) |
 | Sign in | Planned |
 | Circles and invite links | Planned |
 | Cruises: start, route, live ETA, Timing Tower, Open in Maps, auto-end on arrival, Run complete | **Built for solo runs** (crew joins once circles exist) |

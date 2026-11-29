@@ -2,7 +2,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -17,11 +17,12 @@ import { etaSeconds, formatEta, formatKm, needsReroute } from '@/features/run/ru
 import { useRun } from '@/features/run/runStore';
 import { distanceMeters } from '@/features/location/placeLabel';
 import { directionsService } from '@/services/directions';
-import { paintColors } from '@/theme/paint';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { fonts, type } from '@/theme/typography';
 
 export default function ActiveRun() {
+  const styles = useStyles();
   const run = useRun((s) => s.active);
   const hydrated = useRun((s) => s.hydrated);
   if (!hydrated) return <View style={styles.screen} />;
@@ -30,6 +31,8 @@ export default function ActiveRun() {
 }
 
 function ActiveRunView() {
+  const styles = useStyles();
+  const { colors, paint } = useTheme();
   useKeepAwake(); // the screen stays on while you drive with the phone in a mount
   const insets = useSafeAreaInsets();
   const map = useRef<RideMapHandle>(null);
@@ -164,7 +167,7 @@ function ActiveRunView() {
           <Text style={styles.sheetMeta}>1 car · {left != null ? `${formatKm(left)} to go` : '—'}</Text>
         </View>
         <View style={styles.towerRow}>
-          <Text style={[styles.pos, { color: colors.primary }]}>P1</Text>
+          <Text style={[styles.pos, { color: colors.primaryText }]}>P1</Text>
           <Avatar
             initials={initialsOf(profile.displayName)}
             paint={profile.paint}
@@ -175,7 +178,7 @@ function ActiveRunView() {
             <Text style={styles.car} numberOfLines={1}>
               {profile.carModel || 'Your car'}
             </Text>
-            <Text style={[styles.driver, { color: paintColors[profile.paint] }]} numberOfLines={1}>
+            <Text style={[styles.driver, { color: paint[profile.paint] }]} numberOfLines={1}>
               {first || 'You'} · solo run
             </Text>
           </View>
@@ -199,7 +202,7 @@ function ActiveRunView() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   topBar: {
     position: 'absolute',
@@ -274,4 +277,4 @@ const styles = StyleSheet.create({
   },
   btnGhost: { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.outline },
   btnText: { ...type.label, fontSize: 15, color: colors.text, fontFamily: fonts.display },
-});
+}));

@@ -1,7 +1,7 @@
 // Garage (design/stitch/2_set_up_your_profile): your photo, name and car.
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -16,8 +16,9 @@ import {
   useProfile,
   type Profile,
 } from '@/features/profile/profileStore';
-import { paintColors, type PaintColor } from '@/theme/paint';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import type { PaintColor } from '@/theme/paint';
+import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { makeStyles, useAppearance, useTheme, type Appearance } from '@/theme/theme';
 import { fonts, type } from '@/theme/typography';
 
 const PAINTS: { id: PaintColor; label: string }[] = [
@@ -36,6 +37,7 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
 };
 
 export default function Garage() {
+  const styles = useStyles();
   // The form starts from the saved profile, so wait until it has been read from disk.
   const hydrated = useProfile((s) => s.hydrated);
   if (!hydrated) return <View style={styles.screen} />;
@@ -43,6 +45,8 @@ export default function Garage() {
 }
 
 function GarageForm() {
+  const styles = useStyles();
+  const { colors, paint } = useTheme();
   const insets = useSafeAreaInsets();
   const { profile, save } = useProfile();
   const [draft, setDraft] = useState<Profile>(() => useProfile.getState().profile);
@@ -85,7 +89,7 @@ function GarageForm() {
     }
   };
 
-  const paint = paintColors[draft.paint];
+  const carPaint = paint[draft.paint];
 
   return (
     <ScrollView
@@ -160,7 +164,7 @@ function GarageForm() {
                 accessibilityLabel={b.label}
                 onPress={() => update({ bodyStyle: b.id })}
                 style={[styles.bodyCard, on && styles.bodyCardOn]}>
-                <CarSilhouette style={b.id} color={on ? paint : colors.outline} width={84} />
+                <CarSilhouette style={b.id} color={on ? carPaint : colors.outline} width={84} />
                 <Text style={[styles.bodyLabel, on && { color: colors.text }]}>{b.label}</Text>
               </Pressable>
             );
@@ -206,7 +210,7 @@ function GarageForm() {
                 accessibilityLabel={p.label}
                 onPress={() => update({ paint: p.id })}
                 style={[styles.swatchRing, on && { borderColor: colors.text }]}>
-                <View style={[styles.swatch, { backgroundColor: paintColors[p.id] }]} />
+                <View style={[styles.swatch, { backgroundColor: paint[p.id] }]} />
               </Pressable>
             );
           })}
@@ -218,8 +222,8 @@ function GarageForm() {
         <View style={{ flex: 1, gap: spacing.xs }}>
           <Text style={styles.fieldLabel}>Map preview</Text>
           <Text style={styles.previewText}>How your crew sees you</Text>
-          <Text style={[styles.previewTag, { color: paint }]}>{carTag(draft)}</Text>
-          <CarSilhouette style={draft.bodyStyle} color={paint} width={110} />
+          <Text style={[styles.previewTag, { color: carPaint }]}>{carTag(draft)}</Text>
+          <CarSilhouette style={draft.bodyStyle} color={carPaint} width={110} />
         </View>
         <MemberMarker
           initials={initialsOf(draft.displayName)}
@@ -245,15 +249,54 @@ function GarageForm() {
         </Text>
       </Pressable>
       {!name ? <Text style={styles.hint}>Add your name to save.</Text> : null}
+
+      <AppearanceCard />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const APPEARANCES: { id: Appearance; label: string; icon: 'brightness_auto' | 'light_mode' | 'dark_mode' }[] =
+  [
+    { id: 'system', label: 'System', icon: 'brightness_auto' },
+    { id: 'light', label: 'Light', icon: 'light_mode' },
+    { id: 'dark', label: 'Dark', icon: 'dark_mode' },
+  ];
+
+/** App-wide light / dark setting. Applies straight away (not part of Save to garage). */
+function AppearanceCard() {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const appearance = useAppearance((s) => s.appearance);
+  const setAppearance = useAppearance((s) => s.setAppearance);
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>Appearance</Text>
+      <View style={styles.segments}>
+        {APPEARANCES.map((a) => {
+          const on = appearance === a.id;
+          return (
+            <Pressable
+              key={a.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${a.label} appearance`}
+              onPress={() => setAppearance(a.id)}
+              style={[styles.segment, on && styles.segmentOn]}>
+              <Icon name={a.icon} size={22} color={on ? colors.primaryText : colors.textMuted} />
+              <Text style={[styles.segmentLabel, on && styles.segmentLabelOn]}>{a.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={styles.muted}>{"System follows your phone's dark mode setting."}</Text>
+    </View>
+  );
+}
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  eyebrow: { ...type.label, color: colors.primary },
+  eyebrow: { ...type.label, color: colors.primaryText },
   title: { ...type.display, color: colors.text, marginTop: spacing.xs },
   chip: {
     paddingHorizontal: spacing.sm + 4,
@@ -300,7 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   secondaryText: { ...type.label, fontSize: 15, color: colors.text },
-  link: { ...type.label, color: colors.primary, paddingVertical: spacing.xs },
+  link: { ...type.label, color: colors.primaryText, paddingVertical: spacing.xs },
   fieldLabel: { ...type.label, color: colors.textMuted, marginTop: spacing.sm },
   input: {
     minHeight: touchTarget + 4,
@@ -355,4 +398,20 @@ const styles = StyleSheet.create({
   ctaDisabled: { backgroundColor: colors.surfaceMuted },
   ctaText: { ...type.headline, color: colors.onPrimary },
   hint: { ...type.label, color: colors.textMuted, textAlign: 'center' },
-});
+  muted: { ...type.body, color: colors.textMuted },
+  segments: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+  segment: {
+    flex: 1,
+    minHeight: touchTarget + 8,
+    borderRadius: radii.md,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1.5,
+    borderColor: colors.outline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  segmentOn: { borderColor: colors.primary },
+  segmentLabel: { ...type.label, color: colors.textMuted },
+  segmentLabelOn: { color: colors.text },
+}));

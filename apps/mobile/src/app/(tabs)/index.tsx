@@ -3,7 +3,7 @@
 // Circles and other members come in later screens.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GridRow } from '@/components/GridRow';
@@ -13,7 +13,8 @@ import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { useMyPosition } from '@/features/location/useMyPosition';
 import { firstNameOf, initialsOf, useProfile } from '@/features/profile/profileStore';
 import { useRun } from '@/features/run/runStore';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 const MANILA = { lat: 14.5995, lng: 120.9842 };
@@ -26,6 +27,8 @@ function agoLabel(ms: number) {
 }
 
 export default function CircleHome() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const map = useRef<RideMapHandle>(null);
   const { permission, position, place, requestPermission } = useMyPosition();
@@ -188,7 +191,7 @@ export default function CircleHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   topBar: {
     position: 'absolute',
@@ -271,4 +274,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   ctaText: { ...type.headline, color: colors.onPrimary },
-});
+}));

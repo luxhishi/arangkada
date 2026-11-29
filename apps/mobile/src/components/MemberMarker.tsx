@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { PaintColor } from '@/theme/paint';
-import { paintColors } from '@/theme/paint';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 import { Avatar } from './Avatar';
@@ -21,6 +21,8 @@ type Props = {
 
 /** Map marker: avatar, small pointer, and a name tag underneath. */
 export function MemberMarker({ initials, paint, label, photoUrl, ghost = false, heading }: Props) {
+  const styles = useStyles();
+  const { paint: paints } = useTheme();
   const showHeading = heading != null && heading >= 0 && !ghost;
   return (
     <View style={styles.wrap} pointerEvents="none">
@@ -28,11 +30,11 @@ export function MemberMarker({ initials, paint, label, photoUrl, ghost = false, 
         <Avatar initials={initials} paint={paint} photoUrl={photoUrl} size={48} dimmed={ghost} />
         {showHeading ? (
           <View style={[styles.headingRing, { transform: [{ rotate: `${heading}deg` }] }]}>
-            <Icon name="navigation" size={16} color={paintColors[paint]} />
+            <Icon name="navigation" size={16} color={paints[paint]} />
           </View>
         ) : null}
       </View>
-      <View style={[styles.pointer, { borderTopColor: paintColors[paint], opacity: ghost ? 0.5 : 1 }]} />
+      <View style={[styles.pointer, { borderTopColor: paints[paint], opacity: ghost ? 0.5 : 1 }]} />
       <View style={styles.tag}>
         <Text style={styles.tagText} numberOfLines={1}>
           {ghost ? 'Ghost Mode' : label}
@@ -42,7 +44,7 @@ export function MemberMarker({ initials, paint, label, photoUrl, ghost = false, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { alignItems: 'center', paddingTop: 14 },
   // A box the size of the avatar, rotated so the arrow sits on the rim pointing the way you're heading.
   headingRing: {
@@ -73,4 +75,4 @@ const styles = StyleSheet.create({
     borderColor: colors.outline,
   },
   tagText: { ...type.label, color: colors.text },
-});
+}));

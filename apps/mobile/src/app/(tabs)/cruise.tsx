@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { formatDuration, formatKm } from '@/features/run/runLogic';
 import { useRun } from '@/features/run/runStore';
-import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
+import { radii, spacing, touchTarget } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 export default function CruiseTab() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const active = useRun((s) => s.active);
   const last = useRun((s) => s.last);
 
@@ -56,7 +59,7 @@ export default function CruiseTab() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   cta: {
     minHeight: touchTarget + 8,
     paddingHorizontal: spacing.lg,
@@ -81,4 +84,4 @@ const styles = StyleSheet.create({
   label: { ...type.label, color: colors.textMuted },
   lastName: { ...type.headline, color: colors.text },
   muted: { ...type.body, color: colors.textMuted },
-});
+}));

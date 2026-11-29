@@ -1,12 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme/tokens';
+import { radii, spacing } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme/theme';
 import { type } from '@/theme/typography';
 
 import { Icon } from './Icon';
 
 /** The orange destination pin: a flag with the place (and ETA) above a ringed dot. */
 export function DestinationPin({ label }: { label: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.wrap} pointerEvents="none">
       <View style={styles.flag}>
@@ -23,7 +26,7 @@ export function DestinationPin({ label }: { label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { alignItems: 'center' },
   flag: {
     flexDirection: 'row',
@@ -53,4 +56,4 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.background,
   },
-});
+}));
