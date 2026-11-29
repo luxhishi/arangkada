@@ -1,9 +1,9 @@
 // Circle home (design/stitch/3_circle_home): full-screen dark map, your marker, The Grid.
 // Rows show where each person is ("On Lacson Street"), Life360-style, not their car.
-// Circles and other members come in later screens.
+// The crew comes from your circle (in dev builds, the mock crew in features/circles).
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GridRow } from '@/components/GridRow';
@@ -11,8 +11,11 @@ import { Icon } from '@/components/Icon';
 import { SosButton } from '@/components/SosButton';
 import { MemberMarker } from '@/components/MemberMarker';
 import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
+import { useCrew, useCrewMembers } from '@/features/circles/crewStore';
+import { distanceMeters } from '@/features/location/placeLabel';
 import { useMyPosition } from '@/features/location/useMyPosition';
 import { firstNameOf, initialsOf, useProfile } from '@/features/profile/profileStore';
+import { formatKm } from '@/features/run/runLogic';
 import { useRun } from '@/features/run/runStore';
 import { radii, spacing, touchTarget } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme/theme';
@@ -67,7 +70,10 @@ export default function CircleHome() {
     else requestPermission();
   };
 
-  const onMap = position && !ghost ? 1 : 0;
+  const circle = useCrew((s) => s.circle);
+  const crew = useCrewMembers();
+  const crewOnMap = crew.filter((m) => m.sharing && m.position);
+  const onMap = (position && !ghost ? 1 : 0) + crewOnMap.length;
 
   return (
     <View style={styles.screen}>
@@ -88,13 +94,28 @@ export default function CircleHome() {
             />
           </MapPin>
         ) : undefined}
+        {crewOnMap.map((m) => (
+          <MapPin key={m.id} id={m.id} at={m.position!}>
+            <MemberMarker
+              initials={initialsOf(m.displayName)}
+              paint={m.paint}
+              photoUrl={m.photoUri}
+              label={firstNameOf(m.displayName)}
+            />
+          </MapPin>
+        ))}
       </RideMap>
 
       {/* Top bar: circle switcher and sharing toggle */}
       <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
-        <View style={styles.pill} accessibilityRole="text" accessibilityLabel="No circle yet">
-          <View style={[styles.dot, { backgroundColor: colors.textMuted }]} />
-          <Text style={styles.circleName}>No circle yet</Text>
+        <View
+          style={[styles.pill, styles.circlePill]}
+          accessibilityRole="text"
+          accessibilityLabel={circle ? `Circle: ${circle.name}` : 'No circle yet'}>
+          <View style={[styles.dot, { backgroundColor: circle ? colors.statusLive : colors.textMuted }]} />
+          <Text style={styles.circleName} numberOfLines={1}>
+            {circle?.name ?? 'No circle yet'}
+          </Text>
           <Icon name="expand_more" size={20} color={colors.textMuted} />
         </View>
         <Pressable
@@ -182,9 +203,30 @@ export default function CircleHome() {
           </View>
         )}
 
-        <Text style={styles.empty}>
-          No crew yet. Create a circle and invite your friends to see them here.
-        </Text>
+        {crew.length > 0 ? (
+          <ScrollView style={styles.crewList} contentContainerStyle={styles.crewListContent}>
+            {crew.map((m) => (
+              <GridRow
+                key={m.id}
+                initials={initialsOf(m.displayName)}
+                paint={m.paint}
+                name={m.displayName}
+                photoUrl={m.photoUri}
+                dimmed={!m.sharing}
+                place={m.sharing ? (m.place ?? 'Location unknown') : 'Ghost Mode'}
+                distance={
+                  m.sharing && m.position && position ? formatKm(distanceMeters(position, m.position)) : '—'
+                }
+                updated={m.sharing && m.position ? agoLabel(now - m.position.updatedAt) : ''}
+                onPress={m.sharing && m.position ? () => map.current?.flyTo(m.position!, 16) : undefined}
+              />
+            ))}
+          </ScrollView>
+        ) : (
+          <Text style={styles.empty}>
+            No crew yet. Create a circle and invite your friends to see them here.
+          </Text>
+        )}
 
         <Pressable
           accessibilityRole="button"
@@ -264,6 +306,10 @@ const useStyles = makeStyles((colors) => ({
   metaStrong: { ...type.label, color: colors.text, fontVariant: ['tabular-nums'] },
   metaMuted: { ...type.label, color: colors.textMuted, fontVariant: ['tabular-nums'] },
   empty: { ...type.body, color: colors.textMuted },
+  // About three rows show; the rest scroll, so the map keeps most of the screen.
+  crewList: { maxHeight: 210, marginTop: -spacing.sm },
+  crewListContent: { gap: spacing.md },
+  circlePill: { flexShrink: 1 },
   smallPrimary: {
     minHeight: touchTarget,
     paddingHorizontal: spacing.md,

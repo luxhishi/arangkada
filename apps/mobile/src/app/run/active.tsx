@@ -2,11 +2,13 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { DestinationPin } from '@/components/DestinationPin';
+import { EndRunSheet } from '@/components/EndRunSheet';
+import { useCrew } from '@/features/circles/crewStore';
 import { Icon } from '@/components/Icon';
 import { SosButton } from '@/components/SosButton';
 import { MemberMarker } from '@/components/MemberMarker';
@@ -119,18 +121,16 @@ function ActiveRunView() {
   const left = here ? distanceMeters(here, run.destination) : null;
   const first = firstNameOf(profile.displayName);
 
-  const confirmEnd = () =>
-    Alert.alert('End this run?', 'Your stats so far are kept. Location sharing goes back to normal.', [
-      { text: 'Keep going', style: 'cancel' },
-      {
-        text: 'End run',
-        style: 'destructive',
-        onPress: () => {
-          end('manual');
-          router.replace('/run/complete');
-        },
-      },
-    ]);
+  // End run asks first, in a sheet showing the run so far. The time is taken when it opens.
+  const [ending, setEnding] = useState<{ at: number } | null>(null);
+  const joinedCrew = useCrew((s) => s.invites[run.id]);
+  const crewOnRun = joinedCrew ? Object.values(joinedCrew).filter((st) => st === 'joined').length : 0;
+  const confirmEnd = () => setEnding({ at: Date.now() });
+  const endNow = () => {
+    setEnding(null);
+    end('manual');
+    router.replace('/run/complete');
+  };
 
   return (
     <View style={styles.screen}>
@@ -255,6 +255,17 @@ function ActiveRunView() {
           </View>
         </Animated.View>
       </Animated.View>
+
+      <EndRunSheet
+        visible={ending != null}
+        runName={run.name}
+        driven={run.distanceDriven}
+        elapsedMs={ending ? ending.at - run.startedAt : 0}
+        left={left}
+        crewOnRun={crewOnRun}
+        onCancel={() => setEnding(null)}
+        onConfirm={endNow}
+      />
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { useCrew } from '@/features/circles/crewStore';
 import type { LatLng } from '@/services/directions';
 
 export type CrewAlert = { kind: 'sos'; at: LatLng | null; place: string | null; sentAt: number };
@@ -27,12 +28,20 @@ export interface CrewAlertService {
 
 const NOT_YET = "You're not in a circle yet, so nobody would be alerted.";
 
+/**
+ * No backend yet, so nothing leaves the phone. With the dev mock crew loaded it behaves as if
+ * the circle got the alert, so the sent flow can be tested; with no circle it says so.
+ */
 export class LocalCrewAlertService implements CrewAlertService {
   readiness(): CrewAlertReadiness {
-    return { available: false, reason: NOT_YET };
+    const n = useCrew.getState().circle?.members.length ?? 0;
+    return n > 0 ? { available: true, crewCount: n } : { available: false, reason: NOT_YET };
   }
   async sendSos(): Promise<CrewAlertResult> {
-    return { status: 'unavailable', reason: NOT_YET };
+    const r = this.readiness();
+    return r.available
+      ? { status: 'sent', recipients: r.crewCount }
+      : { status: 'unavailable', reason: r.reason };
   }
   async cancelSos(): Promise<void> {}
 }

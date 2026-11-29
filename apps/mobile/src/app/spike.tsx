@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MockCrewPanel } from '@/components/dev/MockCrewPanel';
 import { locationService } from '@/services/location/ExpoLocationService';
 import { voiceService, type VoiceState } from '@/services/voice';
 import { deviceLabel } from '@/spike/deviceId';
@@ -166,6 +167,8 @@ export default function SpikeScreen() {
           ARANG<Text style={{ color: colors.primary }}>KADA</Text> · M0 SPIKE
         </Text>
         <Text style={styles.muted}>{deviceLabel}</Text>
+
+        <MockCrewPanel />
 
         <View style={styles.card}>
           <Text style={styles.label}>BATTERY OPTIMIZATION</Text>

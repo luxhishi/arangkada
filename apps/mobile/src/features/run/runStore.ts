@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { useCrew } from '@/features/circles/crewStore';
 import { fileStorage } from '@/features/storage/fileStorage';
 import type { LatLng, Route } from '@/services/directions';
 
@@ -97,6 +98,7 @@ export const useRun = create<RunState>()(
         const a = get().active;
         if (!a) return;
         set({ active: null, last: { ...a, endedAt: Date.now(), endReason: reason } });
+        useCrew.getState().clearRun(a.id); // invites to a finished run are void
       },
     }),
     {
