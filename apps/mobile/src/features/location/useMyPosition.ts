@@ -8,6 +8,8 @@ export type MyPosition = {
   lng: number;
   accuracy: number | null;
   heading: number | null;
+  /** Metres per second, or null if unknown. */
+  speed: number | null;
   updatedAt: number;
 };
 
@@ -17,7 +19,15 @@ export type LocationPermission = 'unknown' | 'granted' | 'denied';
  * Foreground position for the map while the screen is open.
  * Background sharing (circle/cruise mode) lives in LocationService, not here.
  */
-export function useMyPosition() {
+/** 'cruise' updates every ~2 s / 5 m at navigation accuracy, for an active run. */
+export type WatchMode = 'circle' | 'cruise';
+
+const WATCH: Record<WatchMode, Location.LocationOptions> = {
+  circle: { accuracy: Location.Accuracy.Balanced, timeInterval: 5000, distanceInterval: 10 },
+  cruise: { accuracy: Location.Accuracy.BestForNavigation, timeInterval: 2000, distanceInterval: 5 },
+};
+
+export function useMyPosition(mode: WatchMode = 'circle') {
   const [permission, setPermission] = useState<LocationPermission>('unknown');
   const [position, setPosition] = useState<MyPosition | null>(null);
   const [place, setPlace] = useState<Place | null>(null);
@@ -47,11 +57,8 @@ export function useMyPosition() {
     watch.current?.remove();
     const last = await Location.getLastKnownPositionAsync();
     if (last) setPosition(toPosition(last));
-    watch.current = await Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.Balanced, timeInterval: 5000, distanceInterval: 10 },
-      (loc) => setPosition(toPosition(loc)),
-    );
-  }, []);
+    watch.current = await Location.watchPositionAsync(WATCH[mode], (loc) => setPosition(toPosition(loc)));
+  }, [mode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +91,7 @@ function toPosition(loc: Location.LocationObject): MyPosition {
     lng: loc.coords.longitude,
     accuracy: loc.coords.accuracy,
     heading: loc.coords.heading,
+    speed: loc.coords.speed,
     updatedAt: loc.timestamp,
   };
 }

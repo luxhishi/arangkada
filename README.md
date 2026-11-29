@@ -25,7 +25,7 @@ The app has four tabs along the bottom:
 | Tab | What it's for |
 |---|---|
 | **Map** | Your crew on a live map, with The Grid listing where everyone is |
-| **Cruise** | Start a cruise, then follow it live on the Timing Tower |
+| **Cruise** | Start a cruise (solo for now), then follow it live on the Timing Tower |
 | **Radio** | Team radio and quick pings while a cruise is running |
 | **Garage** | Your photo, name and car |
 
@@ -156,7 +156,7 @@ Arangkada is being built **Android first**, one screen at a time. iOS comes late
 | Garage: photo, name, car, paint, live map preview | **Built** (saved on the phone for now) |
 | Sign in | Planned |
 | Circles and invite links | Planned |
-| Cruises, Timing Tower, auto-end | Planned |
+| Cruises: start, route, live ETA, Timing Tower, Open in Maps, auto-end on arrival, Run complete | **Built for solo runs** (crew joins once circles exist) |
 | Team radio and quick pings | Planned |
 | Run complete, polish, Play Store internal testing | Planned |
 

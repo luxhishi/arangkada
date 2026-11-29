@@ -12,6 +12,7 @@ import { MemberMarker } from '@/components/MemberMarker';
 import { MapPin, RideMap, type RideMapHandle } from '@/components/map/RideMap';
 import { useMyPosition } from '@/features/location/useMyPosition';
 import { firstNameOf, initialsOf, useProfile } from '@/features/profile/profileStore';
+import { useRun } from '@/features/run/runStore';
 import { colors, radii, spacing, touchTarget } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
@@ -29,6 +30,7 @@ export default function CircleHome() {
   const map = useRef<RideMapHandle>(null);
   const { permission, position, place, requestPermission } = useMyPosition();
   const profile = useProfile((s) => s.profile);
+  const activeRun = useRun((s) => s.active);
   const first = firstNameOf(profile.displayName);
   const ME = {
     initials: initialsOf(profile.displayName),
@@ -176,12 +178,10 @@ export default function CircleHome() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
-          accessibilityHint="Available once you are in a circle"
-          disabled
-          style={[styles.cta, styles.ctaDisabled]}>
-          <Icon name="flag" size={22} color={colors.textMuted} />
-          <Text style={[styles.ctaText, { color: colors.textMuted }]}>Start a cruise</Text>
+          onPress={() => router.push(activeRun ? '/run/active' : '/run/new')}
+          style={styles.cta}>
+          <Icon name={activeRun ? 'navigation' : 'flag'} size={22} color={colors.onPrimary} />
+          <Text style={styles.ctaText}>{activeRun ? 'Back to your run' : 'Start a cruise'}</Text>
         </Pressable>
       </View>
     </View>
@@ -270,6 +270,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  ctaDisabled: { backgroundColor: colors.surfaceMuted },
   ctaText: { ...type.headline, color: colors.onPrimary },
 });

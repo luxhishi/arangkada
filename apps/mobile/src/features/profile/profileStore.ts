@@ -2,8 +2,9 @@
 // Shape matches the planned `profiles` table so it can sync to Supabase later.
 import { File, Paths } from 'expo-file-system';
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { fileStorage } from '@/features/storage/fileStorage';
 import type { PaintColor } from '@/theme/paint';
 
 export type BodyStyle = 'hatchback' | 'coupe' | 'sedan' | 'wagon' | 'suv' | 'pickup';
@@ -53,23 +54,6 @@ export function carTag(p: Profile): string {
   const car = p.carModel.trim();
   return car ? `${initialsOf(p.displayName)} · ${car}` : initialsOf(p.displayName);
 }
-
-// Zustand persistence backed by a JSON file in the app's documents folder.
-const fileStorage: StateStorage = {
-  async getItem(name) {
-    const f = new File(Paths.document, `${name}.json`);
-    return f.exists ? f.text() : null;
-  },
-  async setItem(name, value) {
-    const f = new File(Paths.document, `${name}.json`);
-    if (!f.exists) f.create();
-    await f.write(value);
-  },
-  async removeItem(name) {
-    const f = new File(Paths.document, `${name}.json`);
-    if (f.exists) f.delete();
-  },
-};
 
 type ProfileState = {
   profile: Profile;

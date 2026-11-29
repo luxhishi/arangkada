@@ -8,7 +8,7 @@ export type Place = { label: string; lat: number; lng: number; at: number };
 type Address = Location.LocationGeocodedAddress;
 
 /** Street names that are really just a plus code or a number aren't useful to people. */
-function isUsefulName(s: string | null | undefined): s is string {
+export function isUsefulName(s: string | null | undefined): s is string {
   return !!s && s.trim().length > 1 && !/^[\d\s+-]+$/.test(s) && !/^[23456789CFGHJMPQRVWX]{4,}\+/.test(s);
 }
 

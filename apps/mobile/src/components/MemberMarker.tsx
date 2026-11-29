@@ -6,6 +6,7 @@ import { colors, radii, spacing } from '@/theme/tokens';
 import { type } from '@/theme/typography';
 
 import { Avatar } from './Avatar';
+import { Icon } from './Icon';
 
 type Props = {
   initials: string;
@@ -14,13 +15,23 @@ type Props = {
   label: string;
   photoUrl?: string | null;
   ghost?: boolean;
+  /** Direction of travel in degrees (0 = north). Shown as an arrow during a cruise. */
+  heading?: number | null;
 };
 
 /** Map marker: avatar, small pointer, and a name tag underneath. */
-export function MemberMarker({ initials, paint, label, photoUrl, ghost = false }: Props) {
+export function MemberMarker({ initials, paint, label, photoUrl, ghost = false, heading }: Props) {
+  const showHeading = heading != null && heading >= 0 && !ghost;
   return (
     <View style={styles.wrap} pointerEvents="none">
-      <Avatar initials={initials} paint={paint} photoUrl={photoUrl} size={48} dimmed={ghost} />
+      <View>
+        <Avatar initials={initials} paint={paint} photoUrl={photoUrl} size={48} dimmed={ghost} />
+        {showHeading ? (
+          <View style={[styles.headingRing, { transform: [{ rotate: `${heading}deg` }] }]}>
+            <Icon name="navigation" size={16} color={paintColors[paint]} />
+          </View>
+        ) : null}
+      </View>
       <View style={[styles.pointer, { borderTopColor: paintColors[paint], opacity: ghost ? 0.5 : 1 }]} />
       <View style={styles.tag}>
         <Text style={styles.tagText} numberOfLines={1}>
@@ -32,7 +43,16 @@ export function MemberMarker({ initials, paint, label, photoUrl, ghost = false }
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center' },
+  wrap: { alignItems: 'center', paddingTop: 14 },
+  // A box the size of the avatar, rotated so the arrow sits on the rim pointing the way you're heading.
+  headingRing: {
+    position: 'absolute',
+    left: 0,
+    top: -14,
+    width: 48,
+    height: 76,
+    alignItems: 'center',
+  },
   pointer: {
     width: 0,
     height: 0,
